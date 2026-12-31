@@ -1280,11 +1280,25 @@
         pieceLanded('memory', `✦ Recuerdo ${memories.length} de ${MAX_MEMORIES} ✦`);
       }
 
+      // Contador anónimo: solo avisa "jugaron" o "terminaron", una vez por partida.
+      const COUNTER_URL = 'https://contador-newyear.brainpaingainagain.workers.dev/';   // vacía = no cuenta
+      const COUNT_KEY = 'portal_1_1_2027_count_v1';
+      function countGame(event) {
+        if (!COUNTER_URL || location.origin !== new URL(SHARE_URL).origin) return;   // las pruebas locales no cuentan
+        try {
+          const sent = localStorage.getItem(COUNT_KEY) || '';
+          if (sent.includes(event)) return;
+          localStorage.setItem(COUNT_KEY, `${sent} ${event}`);
+          fetch(COUNTER_URL, { method: 'POST', body: event, keepalive: true }).catch(() => {});
+        } catch (_) {}
+      }
+
       // Tras cada pieza: seguir, volver al menú, pasar a la última etapa o celebrar.
       function pieceLanded(id, progress) {
         if (pending().some(st => st.id === id)) { showToast(progress, 1800); return; }
         const now = phase();
         if (now === 'done') {
+          countGame('terminaron');
           showToast(playerName ? `✦ ¡Feliz 2027, ${playerName}! ✦` : '✦ ¡Lo lograste! ¡Feliz 2027! ✦', 4500);
           startFireworks(calmMotion ? 6 : 28);
           setTimeout(() => {
@@ -2034,6 +2048,7 @@
         const text = raw.trim().replace(/\s+/g, ' ');
         const error = validateText(text);
         if (error) { formError.textContent = error; return; }
+        countGame('jugaron');
         composeModal.classList.remove('open');
         intentionInput.value = '';
         intentionInput.blur();
@@ -2120,6 +2135,7 @@
         rockets = [];
         fireworksLeft = 0;
         saveState();
+        try { localStorage.removeItem(COUNT_KEY); } catch (_) {}   // otra persona, otra partida
         updateCounters();
         openMenu();
       });
