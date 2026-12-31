@@ -7,7 +7,7 @@
 
   <!-- Open Graph para compartir por WhatsApp / redes -->
   <meta property="og:title" content="Portal 1/1 · Reloj de Magos 2027" />
-  <meta property="og:description" content="Suelta 6 cosas que no te llevas al 2027 y conviértelas en estrellas y pide 3 deseos con tu varita mágica." />
+  <meta property="og:description" content="Suelta 6 cosas que no te llevas al 2027 y guarda 3 recuerdos bonitos con luciérnagas y pide 3 deseos con tu varita mágica." />
   <meta property="og:image" content="https://aliasthewho.github.io/newyear/fondo.jpg" />
   <meta property="og:type" content="website" />
 
@@ -65,8 +65,11 @@
     .vignette-bottom {
       bottom: 0;
       height: 26vh;
-      background: linear-gradient(to top, rgba(3, 6, 16, 0.92) 0%, rgba(3, 6, 16, 0.46) 58%, rgba(3, 6, 16, 0) 100%);
+      background: linear-gradient(to top, rgba(3, 6, 16, 0.75) 0%, rgba(3, 6, 16, 0.26) 58%, rgba(3, 6, 16, 0) 100%);
     }
+
+    .vignette-top { transition: opacity 0.4s ease; }
+    body.playing .vignette-top { opacity: 0.4; }
 
     .counter-pill {
       position: fixed;
@@ -160,6 +163,7 @@
       color: var(--gold);
       text-transform: uppercase;
       margin-top: 4px;
+      white-space: nowrap;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
 
@@ -225,6 +229,7 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 18;
+      width: max-content;
       max-width: calc(100% - 24px);
       padding: 9px 16px;
       border-radius: 16px;
@@ -371,12 +376,62 @@
     .steps li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: rgba(245, 208, 118, 0.09); font-size: 15px; line-height: 1.3; }
     .steps .pic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 28px; }
     .steps .pic img { width: 100%; height: 100%; object-fit: contain; }
+    .steps .pic img.jar-pic { object-fit: cover; object-position: left; }
+    .name-field { display: block; margin-bottom: 16px; text-align: center; font-size: 15px; color: #f3e4bb; }
+    .name-field[hidden] { display: none; }
+    .name-input {
+      width: 100%; margin-top: 6px; padding: 9px 14px; border-radius: 12px; text-align: center; outline: none;
+      border: 1px solid rgba(245, 208, 118, 0.4); background: rgba(5, 8, 20, 0.76); color: #fff6de;
+      font-family: 'Cormorant Garamond', serif; font-size: 20px;
+    }
+    .name-input:focus, .intention-input:focus { border-color: var(--gold); }
+    .btn-whatsapp {
+      display: grid; place-items: center; min-height: 50px; padding: 10px 18px; margin-bottom: 12px; border-radius: 999px;
+      background: #25d366; color: #06250f; font-size: 16px; font-weight: 700; text-decoration: none; text-align: center;
+    }
+    button.btn-whatsapp { width: 100%; border: 0; cursor: pointer; font-family: inherit; }
+    button.btn-whatsapp:disabled { opacity: 0.55; }
+    .card-preview { margin: 8px auto 12px; width: min(62vw, 236px, 30vh); aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #0b1226; box-shadow: 0 0 0 1px rgba(245, 208, 118, 0.6), 0 12px 30px rgba(0, 0, 0, 0.6); }
+    .card-preview > * { display: block; width: 100%; height: 100%; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+    .check { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin-bottom: 6px; font-size: 15px; cursor: pointer; }
+    .check input { width: 22px; height: 22px; accent-color: var(--gold-deep); }
+    .link-share { display: grid; place-items: center; min-height: 44px; margin-bottom: 8px; color: #9ff0bd; font-size: 14px; }
+    #finalModal .name-field { margin-bottom: 6px; }
+    #finalModal .share-note { margin-bottom: 4px; }
+    .share-note { font-size: 13px; line-height: 1.35; text-align: center; color: rgba(248, 243, 230, 0.75); margin-bottom: 14px; }
+    #closeFinalBtn { width: 100%; font-size: 14px; }
+    .stages { display: grid; gap: 10px; }
+    .stage {
+      display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 14px; text-align: left;
+      border-radius: 18px; border: 1px solid rgba(245, 208, 118, 0.5); cursor: pointer;
+      background: rgba(245, 208, 118, 0.1); color: #fff6de; font-family: 'Inter', system-ui, sans-serif;
+    }
+    .stage img { width: 72px; height: 72px; flex: none; object-fit: contain; }
+    .stage img.jar-pic { object-fit: cover; object-position: left; }
+    .stage b { display: block; font-size: 17px; }
+    .stage small { display: block; margin-top: 3px; font-size: 14px; color: rgba(248, 243, 230, 0.8); }
+    .stage:disabled { opacity: 0.5; cursor: default; border-style: dashed; }
+    .stage:not(:disabled):active { transform: scale(0.98); }
     #closeHelpBtn { width: 100%; font-size: 15px; }
 
     @media (orientation: landscape) and (max-height: 460px) {
       .guide-photo { width: 64px; height: 64px; }
       .guide-head { margin-bottom: 8px; }
       .steps { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+      .stages { grid-template-columns: repeat(3, 1fr); }
+      .stage img { width: 54px; height: 54px; }
+      .name-field { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+      .name-field span { flex: none; }
+      .name-input { width: 220px; margin-top: 0; padding: 4px 12px; }
+      .history-list { max-height: 110px; }
+      .btn-whatsapp { min-height: 44px; margin-bottom: 6px; }
+      .final-grid { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+      .card-preview { width: 176px; margin: 0; }
+      .check { min-height: 36px; margin-bottom: 2px; }
+      .link-share { min-height: 36px; margin-bottom: 2px; }
+      #closeFinalBtn { min-height: 38px; padding: 6px; }
+      #finalModal .name-input { width: 180px; }
+      .stage { flex-direction: column; text-align: center; gap: 6px; padding: 10px 8px; }
       .steps li { padding: 5px 10px; font-size: 14px; }
       .astrolabe { display: none; }
       .clock-wrap { top: calc(12px + var(--safe-top)); padding: 6px 16px 8px; }
@@ -390,6 +445,7 @@
     .history-item { padding: 10px 13px; border-radius: 12px; background: rgba(245, 208, 118, 0.08); border: 1px solid rgba(245, 208, 118, 0.22); font-family: 'Cormorant Garamond', serif; font-size: 17px; display: flex; gap: 10px; }
     .history-item span.num { color: var(--gold); font-family: 'Cinzel', serif; font-size: 13px; }
     .history-item.wish { background: rgba(120, 215, 255, 0.1); border-color: rgba(120, 215, 255, 0.35); }
+    .history-item.memory { background: rgba(214, 255, 130, 0.09); border-color: rgba(214, 255, 130, 0.35); }
     .empty-history { text-align: center; color: rgba(248, 243, 230, 0.65); font-style: italic; padding: 18px 0; }
   </style>
 </head>
@@ -467,20 +523,62 @@
         </div>
       </div>
       <ol class="steps">
-        <li><span class="pic" aria-hidden="true">👆</span><span>Toca <b>Soltar un globo</b> y elige lo que no te llevas al 2027.</span></li>
-        <li><span class="pic"><img src="globo.png" alt="" /></span><span>El globo sube solo. <b>Muévelo con el dedo.</b></span></li>
-        <li><span class="pic"><img src="dragon.png" alt="" /></span><span>Esquiva brujas y dragones. Si te tocan, ¡sigues jugando!</span></li>
-        <li><span class="pic"><img src="varita.png" alt="" /></span><span>Junta <b>6 estrellas</b> y pide <b>3 deseos</b> con tu varita mágica.</span></li>
+        <li><span class="pic" aria-hidden="true">👆</span><span><b>Elige con qué empezar.</b> Tú decides el orden de la magia.</span></li>
+        <li><span class="pic"><img src="globo.png" alt="" /></span><span>Suelta <b>6 cosas malas</b>: mueve el globo y esquiva dragones.</span></li>
+        <li><span class="pic"><img class="jar-pic" src="frasco.png" alt="" /></span><span>Junta luciérnagas y guarda <b>3 recuerdos bonitos</b>.</span></li>
+        <li><span class="pic"><img src="varita.png" alt="" /></span><span>Pide <b>3 deseos</b> dibujando con tu varita mágica.</span></li>
       </ol>
       <button class="btn-primary" type="button" id="closeHelpBtn">¡A jugar!</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <label class="name-field" id="menuName"><span>¿Cómo te llamas?</span>
+        <input class="name-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Tu nombre o apodo" /></label>
+      <h2 id="menuTitle">¿Con qué quieres empezar?</h2>
+      <p class="desc" id="menuDesc">Tú eliges el orden de la magia.</p>
+      <div class="stages">
+        <button class="stage" type="button" data-stage="lantern">
+          <img src="globo.png" alt="" />
+          <span><b>Soltar lo malo</b><small>6 globos de papel</small></span>
+        </button>
+        <button class="stage" type="button" data-stage="memory">
+          <img class="jar-pic" src="frasco.png" alt="" />
+          <span><b>Guardar lo bonito</b><small>3 frascos de luciérnagas</small></span>
+        </button>
+        <button class="stage" type="button" data-stage="wish">
+          <img src="varita.png" alt="" />
+          <span><b>Pedir deseos</b><small>3 hechizos con tu varita</small></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="finalModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="finalTitle">
+      <h2 id="finalTitle">¡Lo lograste!</h2>
+      <div class="final-grid">
+        <div class="card-preview" id="cardPreview" role="img" aria-label="Tu postal: tu cielo del 2027 y una invitación a jugar"></div>
+        <div>
+          <label class="name-field" id="finalName"><span>¿Cómo te llamas?</span>
+        <input class="name-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Tu nombre o apodo" /></label>
+          <label class="check"><input type="checkbox" id="showWords" checked /> Mostrar mis recuerdos y deseos</label>
+          <button class="btn-whatsapp" type="button" id="shareCardBtn">Compartir mi cielo</button>
+          <p class="share-note" id="shareNote">Lo malo que soltaste nunca aparece escrito.</p>
+          <a class="link-share" data-share target="_blank" rel="noopener">Enviar solo el enlace por WhatsApp</a>
+          <button class="btn-ghost" type="button" id="closeFinalBtn">Ver mi cielo</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="historyModal">
     <div class="modal-card">
       <h2>Mis estrellas</h2>
-      <p class="desc">Lo que soltaste del 2026 y tus deseos para el 2027</p>
+      <p class="desc">Lo que soltaste, tus recuerdos bonitos y tus deseos</p>
       <div class="history-list" id="historyList"></div>
+      <a class="btn-whatsapp" data-share target="_blank" rel="noopener">💬 Compartir por WhatsApp</a>
       <div class="modal-actions">
         <button class="btn-ghost" type="button" id="resetBtn">Reiniciar</button>
         <div class="modal-actions-right">
@@ -502,6 +600,7 @@
       const witchImg = new Image(); witchImg.src = 'bruja.png';
       const dragonImg = new Image(); dragonImg.src = 'dragon.png';
       const wandImg = new Image(); wandImg.src = 'varita.png';
+      const jarImg = new Image(); jarImg.src = 'frasco.png';   // mitad izquierda: frasco; mitad derecha: corcho
       const WAND_TIP = { x: 0.178, y: 0.133 };   // dónde está el cristal dentro de la imagen
 
       const counterText = document.getElementById('counterText');
@@ -530,6 +629,9 @@
       const HIT_SETBACK = 0.08;     // parte de la pantalla que baja al chocar
       const SHIELD_SECONDS = 2;
       const MAX_WISHES = 3;
+      const MAX_MEMORIES = 3;
+      const FLIES_NEEDED = 5;
+      const FLIES_TOTAL = 7;
       // Figuras que dibuja la varita: luces en orden, de -1 a 1 desde el centro.
       const SPELLS = [
         [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]],
@@ -545,6 +647,14 @@
           hud: 'Mueve el globo con el dedo y esquiva brujas y dragones',
           chips: ['Miedo', 'Peleas', 'Pereza', 'Enojo', 'Tristeza', 'Celos', 'Quejas', 'Gritos']
         },
+        memory: {
+          title: '¿Qué cosa bonita te regaló el 2026?',
+          desc: 'Elige un recuerdo y guárdalo con luciérnagas.',
+          placeholder: 'Ej: Mi cumpleaños', action: 'Guardar recuerdo', label: 'Tu recuerdo bonito',
+          used: 'Ese recuerdo ya lo guardaste, elige otro',
+          hud: 'Toca las luciérnagas',
+          chips: ['Mi familia', 'Mis amigos', 'Un viaje', 'Risas', 'Mi mascota', 'Un abrazo', 'Juegos', 'Música']
+        },
         wish: {
           title: '¿Qué deseas para el 2027?',
           desc: 'Elige un deseo y dibuja el hechizo con tu varita.',
@@ -556,6 +666,11 @@
       };
       let released = [];
       let wishes = [];
+      let memories = [];
+      let memorySlots = [];
+      let flyingMemory = null;
+      let activeJar = null;
+      const listFor = p => (p === 'wish' ? wishes : p === 'memory' ? memories : released);
       let wishSlots = [];
       let flyingWish = null;
       let activeSpell = null;
@@ -586,19 +701,33 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.released)) released = parsed.released.filter(it => it && typeof it.text === 'string').slice(0, MAX_LANTERNS);
-          if (released.length === MAX_LANTERNS && Array.isArray(parsed.wishes)) wishes = parsed.wishes.filter(it => it && typeof it.text === 'string').slice(0, MAX_WISHES);
+          if (Array.isArray(parsed.memories)) memories = parsed.memories.filter(it => it && typeof it.text === 'string').slice(0, MAX_MEMORIES);
+          if (Array.isArray(parsed.wishes)) wishes = parsed.wishes.filter(it => it && typeof it.text === 'string').slice(0, MAX_WISHES);
+          const started = STAGES.find(st => listFor(st.id).length > 0 && listFor(st.id).length < st.max);
+          chosen = started ? started.id : null;
         } catch (_) {}
       }
 
+      let chosen = null;   // etapa elegida en el menú
+      const STAGES = [
+        { id: 'lantern', max: MAX_LANTERNS, icon: '✦', button: 'Soltar un globo', next: '¡Ahora suelta lo malo!' },
+        { id: 'memory', max: MAX_MEMORIES, icon: '✨', button: 'Guardar un recuerdo', next: '¡Ahora guarda lo bonito!' },
+        { id: 'wish', max: MAX_WISHES, icon: '🪄', button: 'Pedir un deseo', next: '¡Ahora pide 3 deseos!' }
+      ];
+      const pending = () => STAGES.filter(st => listFor(st.id).length < st.max);
+
+      // Etapa actual, 'menu' si toca elegir, o 'done' si ya está todo.
       function phase() {
-        if (released.length < MAX_LANTERNS) return 'lantern';
-        return wishes.length < MAX_WISHES ? 'wish' : 'done';
+        const left = pending();
+        if (!left.length) return 'done';
+        if (left.length === 1) return left[0].id;
+        return left.some(st => st.id === chosen) ? chosen : 'menu';
       }
-      const busy = () => activeLantern || activeSpell || flyingStar || flyingWish;
+      const busy = () => activeLantern || activeSpell || activeJar || flyingStar || flyingWish || flyingMemory;
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ released, wishes }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ released, memories, wishes }));
         } catch (_) {}
       }
 
@@ -651,12 +780,14 @@
 
       function updateCounters() {
         const now = phase();
-        const label = now === 'lantern' ? `${released.length}/${MAX_LANTERNS}` : `${wishes.length}/${MAX_WISHES}`;
+        const stage = STAGES.find(st => st.id === now);
+        const ready = STAGES.length - pending().length;
+        const label = stage ? `${listFor(now).length}/${stage.max}` : `${ready}/${STAGES.length}`;
         counterText.textContent = label;
-        document.getElementById('counterIcon').textContent = now === 'lantern' ? '✦' : '🪄';
-        openComposeBtn.textContent = now === 'lantern' ? `✦ Soltar un globo (${label}) ✦`
-          : now === 'wish' ? `✦ Pedir un deseo (${label}) ✦`
-          : '✦ ¡Feliz 2027! ✦';
+        document.getElementById('counterIcon').textContent = stage ? stage.icon : '⭐';
+        openComposeBtn.textContent = stage ? `✦ ${stage.button} (${label}) ✦`
+          : now === 'done' ? '✦ ¡Feliz 2027! Compartir ✦'
+          : ready ? '✦ Elegir qué sigue ✦' : '✦ Elegir con qué empezar ✦';
       }
 
       function resize() {
@@ -706,12 +837,17 @@
       function layoutStars() {
         const clock = document.querySelector('.clock-wrap');
         const top = clock.offsetTop + clock.offsetHeight + 24;
-        const band = Math.max(40, Math.min(H * 0.18, H - 110 - top));
+        const dockTop = H - 78;
+        const roomy = dockTop - top >= 180;   // en horizontal, recuerdos y deseos comparten fila
+        const band = Math.max(40, Math.min(H * 0.18, roomy ? dockTop - top - 150 : H - 110 - top));
         const shape = [[0.12, 0.35], [0.28, 0.95], [0.43, 0.15], [0.58, 0.8], [0.74, 0.05], [0.88, 0.6]];
         starSlots = shape.map(([x, y], i) => ({ x: W * x, y: top + band * y, phase: i * 1.1 }));
-        const dockTop = H - 78;
-        const wishY = Math.min(top + band + Math.max(34, H * 0.07), dockTop - 58);
-        wishSlots = [0.18, 0.5, 0.82].map((x, i) => ({ x: W * x, y: wishY + (i === 1 ? 18 : 0), phase: 2 + i * 1.7 }));
+        const wishY = Math.min(top + band + Math.max(30, H * 0.07), dockTop - 58);
+        const memoryY = roomy ? Math.max(wishY + 80, Math.min(H * 0.72, dockTop - 46)) : wishY;
+        const labelW = W * (roomy ? 0.31 : 0.155);
+        wishSlots = (roomy ? [0.18, 0.5, 0.82] : [0.59, 0.75, 0.91]).map((x, i) => ({ x: W * x, y: wishY + (roomy && i === 1 ? 18 : 0), phase: 2 + i * 1.7, labelW }));
+        memorySlots = (roomy ? [0.18, 0.5, 0.82] : [0.09, 0.25, 0.41]).map((x, i) => ({ x: W * x, y: memoryY, phase: 1 + i * 2.1, labelW }));
+        if (activeJar) placeJar(activeJar);
       }
 
       function spellPoints(shape) {
@@ -851,7 +987,8 @@
         ctx.globalAlpha = 1;
 
         ctx.save();
-        if (activeSpell) ctx.globalAlpha = 0.25;
+        const focus = activeSpell || activeJar;
+        if (focus) ctx.globalAlpha = 0.25;
         const shown = released.length - (flyingStar ? 1 : 0);
         if (shown >= MAX_LANTERNS) {
           ctx.save();
@@ -867,20 +1004,26 @@
         for (let i = 0; i < wishesShown; i++) {
           const st = wishSlots[i];
           drawWishStar(st.x, st.y, st.phase);
-          if (!activeLantern && !activeSpell) drawLabel(wishes[i].text, st.x, st.y + 33, W * 0.31);
+          if (!activeLantern && !focus) drawLabel(wishes[i].text, st.x, st.y + 33, st.labelW);
+        }
+        const memoriesShown = memories.length - (flyingMemory ? 1 : 0);
+        for (let i = 0; i < memoriesShown; i++) {
+          const st = memorySlots[i];
+          drawMemoryLight(st.x, st.y, st.phase, true);
+          if (!activeLantern && !focus) drawLabel(memories[i].text, st.x, st.y + 28, st.labelW, 'rgba(255, 224, 130, 0.65)', '#fff8dc');
         }
         ctx.restore();
       }
 
-      function drawLabel(text, x, y, maxW) {
+      function drawLabel(text, x, y, maxW, border = 'rgba(140, 225, 255, 0.55)', ink = '#eafaff') {
         ctx.save();
         let size = 16;
         do { ctx.font = `italic 600 ${size}px "Cormorant Garamond", serif`; } while (ctx.measureText(text).width > maxW - 18 && --size > 9);
         const w = ctx.measureText(text).width + 18;
         ctx.fillStyle = 'rgba(8, 13, 30, 0.82)';
-        ctx.strokeStyle = 'rgba(140, 225, 255, 0.55)';
+        ctx.strokeStyle = border;
         ctx.beginPath(); ctx.roundRect(x - w / 2, y - 11, w, 22, 11); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#eafaff';
+        ctx.fillStyle = ink;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(text, x, y + 0.5);
         ctx.restore();
@@ -901,6 +1044,220 @@
         ctx.closePath(); ctx.fill();
       }
 
+      function drawMemoryLight(x, y, phase, onWater) {
+        const pulse = 0.78 + 0.22 * Math.sin(time * 1.9 + phase);
+        ctx.save();
+        const base = ctx.globalAlpha;
+        if (onWater) {
+          // reflejo que tiembla sobre el lago
+          for (let i = 0; i < 6; i++) {
+            ctx.globalAlpha = base * 0.3 * pulse * (1 - i / 6);
+            ctx.fillStyle = '#ffe98a';
+            ctx.beginPath();
+            ctx.ellipse(x + Math.sin(time * 2.2 + i * 1.4 + phase) * 3, y + 9 + i * 7, 15 - i * 1.6, 1.7, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = base;
+        }
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 32);
+        g.addColorStop(0, `rgba(255, 252, 200, ${pulse})`);
+        g.addColorStop(0.25, `rgba(255, 220, 96, ${0.68 * pulse})`);
+        g.addColorStop(1, 'rgba(255, 190, 50, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fffef0';
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawFirefly(x, y, size, dir, phase) {
+        const pulse = 0.75 + 0.25 * Math.sin(time * 3.4 + phase);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir * size, size);
+        const g = ctx.createRadialGradient(-5, 3, 0, -5, 3, 34);
+        g.addColorStop(0, `rgba(255, 255, 190, ${pulse})`);
+        g.addColorStop(0.22, `rgba(246, 246, 100, ${0.72 * pulse})`);
+        g.addColorStop(1, 'rgba(225, 230, 50, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(-5, 3, 34, 0, Math.PI * 2); ctx.fill();
+        const flap = Math.sin(time * 42 + phase);
+        ctx.fillStyle = 'rgba(214, 240, 255, 0.55)';
+        for (const k of [-0.5, 0.15]) {
+          ctx.save(); ctx.translate(1, -2); ctx.rotate(k + flap * 0.28);
+          ctx.beginPath(); ctx.ellipse(-3, -9, 3.6, 9, -0.35, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.rotate(-0.35);
+        ctx.fillStyle = '#fbffb0';
+        ctx.beginPath(); ctx.ellipse(-5.5, 0.5, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4a2c17';
+        ctx.beginPath(); ctx.ellipse(2, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c8542b';
+        ctx.beginPath(); ctx.arc(7.2, -0.4, 2.9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(8.5, -2.6); ctx.quadraticCurveTo(11, -6, 13.5, -5.6); ctx.moveTo(9.3, -1.6); ctx.quadraticCurveTo(12.5, -3.6, 14.6, -2.4); ctx.stroke();
+        ctx.restore();
+      }
+
+      function placeJar(j) {
+        j.size = Math.max(130, Math.min(230, Math.min(W, H) * 0.46));
+        j.x = W * 0.5;
+        j.y = Math.min(H * 0.64, H - 92 - j.size * 0.5);
+        const jarTop = j.y - j.size * 0.5;
+        j.flies.forEach((f, i) => {
+          f.ax = W * (0.09 + 0.82 * (i + 0.5) / FLIES_TOTAL);
+          const nearJar = Math.abs(f.ax - j.x) < j.size * 0.5 + 34;
+          const low = nearJar ? Math.max(104, jarTop - 34) : H - 150;
+          f.ay = 100 + (low - 100) * f.level;
+        });
+      }
+
+      // Recuerdo: toca luciérnagas para que entren al frasco.
+      function catchFly(x, y) {
+        const j = activeJar;
+        if (!j || j.end > 0) return;
+        let best = null, bestD = 48;
+        for (const f of j.flies) {
+          if (f.state !== 'free') continue;
+          const d = Math.hypot(f.x - x, f.y - y);
+          if (d < bestD) { best = f; bestD = d; }
+        }
+        if (best) takeFly(best);
+      }
+
+      function takeFly(f) {
+        const j = activeJar;
+        if (j.taken >= FLIES_NEEDED) return;
+        f.state = 'going'; f.t = 0; f.sx = f.x; f.sy = f.y; f.seat = j.taken++;
+        burstSparks(f.x, f.y, 10, '#ecff8a');
+        playChime([523.25, 587.33, 659.25, 783.99, 880][f.seat], 0.7, 0.08);
+        navigator.vibrate?.(18);
+      }
+
+      function drawJar(dt) {
+        const j = activeJar;
+        if (!j) return;
+        j.age += dt;
+        j.hop = Math.max(0, j.hop - dt * 2.6);
+        const inside = j.flies.filter(f => f.state === 'in').length;
+        if (inside >= FLIES_NEEDED) j.end += dt;
+        const open = Math.max(0, j.end - 0.9);               // el corcho salta y las luces se van
+        const fade = Math.max(0, Math.min(1, (j.age) / 0.35, 1 - (open - 1.0) / 0.45));
+        const px = u => j.x + (u - 0.5) * j.size, py = v => j.y + (v - 0.5) * j.size;
+        const mouth = { x: px(0.5), y: py(0.16) };
+
+        for (const f of j.flies) {
+          const ox = f.x;
+          if (f.state === 'free') {
+            f.x = f.ax + Math.sin(time * f.speed + f.phase) * Math.min(26, W * 0.05);
+            f.y = f.ay + Math.sin(time * f.speed * 1.37 + f.phase * 2) * 18;
+          } else if (f.state === 'going') {
+            f.t = Math.min(1, f.t + dt / 0.75);
+            const e = f.t * f.t * (3 - 2 * f.t), cy = Math.min(f.sy, mouth.y) - 50;
+            f.x = (1 - e) * (1 - e) * f.sx + 2 * e * (1 - e) * (f.sx + mouth.x) / 2 + e * e * mouth.x;
+            f.y = (1 - e) * (1 - e) * f.sy + 2 * e * (1 - e) * cy + e * e * mouth.y;
+            if (f.t > 0.55) j.hop = 1;
+            if (f.t >= 1) { f.state = 'in'; f.t = 0; document.getElementById('gameHud').textContent = jarHud(inside + 1); }
+          } else if (f.state === 'in') {
+            f.t += dt;
+            const a = time * 0.9 + f.seat * 1.257, k = Math.min(1, f.t * 1.6);
+            const tx = px(0.5 + Math.cos(a) * 0.17), ty = py(0.66 + Math.sin(a * 1.6 + f.seat) * 0.14);
+            f.x = mouth.x + (tx - mouth.x) * k; f.y = mouth.y + (ty - mouth.y) * k;
+            if (open > 0) {
+              const o = Math.max(0, open - f.seat * 0.09), up = Math.min(1, o * 2.2);
+              f.x += (mouth.x - f.x) * up + Math.sin(o * 3 + f.seat * 2) * 60 * Math.max(0, o - 0.35) + (f.seat - 2) * 70 * Math.max(0, o - 0.4);
+              f.y += (mouth.y - f.y) * up - Math.max(0, o - 0.4) * H * 0.42;
+            }
+          }
+          if (Math.abs(f.x - ox) > 0.05) f.dir = f.x > ox ? 1 : -1;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = fade;
+        const power = Math.min(1, inside / FLIES_NEEDED) * (1 - Math.min(1, open * 1.2));
+        const flash = j.end > 0 && open === 0 ? Math.sin(j.end / 0.9 * Math.PI) * 0.25 : 0;
+        const gr = j.size * (0.5 + 0.35 * power + flash);
+        const g = ctx.createRadialGradient(j.x, py(0.64), 0, j.x, py(0.64), gr);
+        g.addColorStop(0, `rgba(255, 238, 130, ${0.10 + 0.62 * power + flash})`); g.addColorStop(1, 'rgba(230, 230, 60, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(j.x, py(0.64), gr, 0, Math.PI * 2); ctx.fill();
+        const escaped = f => f.state !== 'in' || (open > 0 && f.y < mouth.y + 8);
+        for (const f of j.flies) if (!escaped(f)) drawFirefly(f.x, f.y, j.size / 260, f.dir, f.phase);
+        if (jarImg.complete && jarImg.naturalWidth) {
+          const half = jarImg.naturalWidth / 2, full = jarImg.naturalHeight;
+          ctx.save();
+          ctx.translate(j.x, j.y - Math.sin(Math.min(1, j.hop) * Math.PI) * j.size * 0.17 - open * H * 0.55 + open * open * H * 0.3);
+          ctx.rotate(open * 2.4);
+          if (open < 1.2) ctx.drawImage(jarImg, half, 0, half, full, -j.size / 2, -j.size / 2, j.size, j.size);
+          ctx.restore();
+          ctx.drawImage(jarImg, 0, 0, half, full, j.x - j.size / 2, j.y - j.size / 2, j.size, j.size);
+        }
+        ctx.restore();
+
+        for (const f of j.flies) {
+          if (!escaped(f)) continue;
+          ctx.save();
+          if (f.state === 'free' && j.taken >= FLIES_NEEDED) ctx.globalAlpha = Math.max(0, 1 - j.end);
+          drawFirefly(f.x, f.y, 1.12, f.dir, f.phase);
+          ctx.restore();
+          if (f.state !== 'free' && Math.random() < 0.5) sparks.push({ x: f.x, y: f.y, vx: 0, vy: -10, life: 0.5, maxLife: 0.6, r: 1.6, color: '#ecff8a' });
+        }
+
+        if (open > 0 && !j.popped) {
+          j.popped = true;
+          burstSparks(mouth.x, mouth.y, 34, '#fff2a8');
+          playChime(1046.5, 1, 0.09);
+          navigator.vibrate?.([25, 40, 25]);
+        }
+        if (open > 1.45) {
+          memories.push({ text: j.text });
+          flyingMemory = { x: mouth.x, y: mouth.y, t: 0 };
+          saveState();
+          activeJar = null;
+          pointerActive = false;
+          document.body.classList.remove('playing');
+          updateCounters();
+        }
+      }
+
+      const jarHud = n => `Recuerdo: ${activeJar.text} · ${n >= FLIES_NEEDED ? '¡Gracias, 2026!' : `${MODES.memory.hud} (${n}/${FLIES_NEEDED})`}`;
+
+      function drawFlyingMemory(dt) {
+        if (!flyingMemory) return;
+        flyingMemory.t = Math.min(1, flyingMemory.t + dt / 1.2);
+        const slot = memorySlots[memories.length - 1];
+        const e = flyingMemory.t * flyingMemory.t * (3 - 2 * flyingMemory.t);
+        const x = flyingMemory.x + (slot.x - flyingMemory.x) * e;
+        const y = flyingMemory.y + (slot.y - flyingMemory.y) * e - Math.sin(e * Math.PI) * H * 0.1;
+        drawMemoryLight(x, y, 0, false);
+        if (flyingMemory.t < 1) return;
+        flyingMemory = null;
+        burstSparks(slot.x, slot.y, 16, '#ecff8a');
+        pieceLanded('memory', `✦ Recuerdo ${memories.length} de ${MAX_MEMORIES} ✦`);
+      }
+
+      // Tras cada pieza: seguir, volver al menú, pasar a la última etapa o celebrar.
+      function pieceLanded(id, progress) {
+        if (pending().some(st => st.id === id)) { showToast(progress, 1800); return; }
+        const now = phase();
+        if (now === 'done') {
+          showToast(playerName ? `✦ ¡Feliz 2027, ${playerName}! ✦` : '✦ ¡Lo lograste! ¡Feliz 2027! ✦', 4500);
+          startFireworks(calmMotion ? 6 : 28);
+          setTimeout(() => {
+            if (!busy() && phase() === 'done' && !document.querySelector('.modal-backdrop.open')) openFinal();
+          }, 6500);
+          return;
+        }
+        startFireworks(calmMotion ? 2 : 6);
+        const last = STAGES.find(st => st.id === now);
+        showToast(last ? `✦ ${last.next} ✦` : '✦ ¡Muy bien! ✦', 2600);
+        setTimeout(() => {
+          if (busy() || phase() !== now || document.querySelector('.modal-backdrop.open')) return;
+          last ? openCompose() : openMenu();
+        }, 2800);
+      }
+
       function drawFlyingWish(dt) {
         if (!flyingWish) return;
         flyingWish.t = Math.min(1, flyingWish.t + dt / 1.2);
@@ -913,12 +1270,7 @@
         if (flyingWish.t < 1) return;
         flyingWish = null;
         burstSparks(slot.x, slot.y, 22, '#a8ecff');
-        if (phase() === 'done') {
-          showToast('✦ ¡Deseos lanzados! ¡Feliz 2027! ✦', 4500);
-          startFireworks(calmMotion ? 6 : 28);
-        } else {
-          showToast(`✦ Deseo ${wishes.length} de ${MAX_WISHES} ✦`, 1800);
-        }
+        pieceLanded('wish', `✦ Deseo ${wishes.length} de ${MAX_WISHES} ✦`);
       }
 
       function dust(x, y, count) {
@@ -1049,16 +1401,11 @@
         if (flyingStar.t < 1) return;
         flyingStar = null;
         burstSparks(slot.x, slot.y, 18, '#fff2a8');
-        if (released.length >= MAX_LANTERNS) {
-          showToast('✦ ¡Ahora pide 3 deseos! ✦', 4000);
-          startFireworks(calmMotion ? 2 : 6);
-        } else {
-          showToast(`✦ Estrella ${released.length} de ${MAX_LANTERNS} ✦`, 1800);
-        }
+        pieceLanded('lantern', `✦ Estrella ${released.length} de ${MAX_LANTERNS} ✦`);
       }
 
       function drawWitches(dt) {
-        if (activeSpell) return;
+        if (activeSpell || activeJar) return;
         const factor = getDifficultyFactor() * (activeLantern ? 1.08 : 1);
         for (let i = 0; i < witches.length; i++) {
           const w = witches[i];
@@ -1079,7 +1426,7 @@
       }
 
       function drawDragons(dt) {
-        if (activeSpell) return;
+        if (activeSpell || activeJar) return;
         const factor = getDifficultyFactor() * (activeLantern ? 1.08 : 1);
         for (let i = 0; i < dragons.length; i++) {
           const d = dragons[i];
@@ -1134,7 +1481,7 @@
         ctx.restore();
 
         if (visitor.p > 0.25 && visitor.p < 0.75) {
-          const msg = phase() === 'done' ? '¡Feliz 2027!' : phase() === 'wish' ? '¡Pide un deseo!' : '¡Hola! 👋';
+          const msg = phase() === 'done' ? '¡Feliz 2027!' : phase() === 'menu' && pending().length < STAGES.length ? '¿Qué sigue?' : phase() === 'memory' ? '¡Qué año tan bonito!' : phase() === 'wish' ? '¡Pide un deseo!' : playerName ? `¡Hola, ${playerName}! 👋` : '¡Hola! 👋';
           ctx.save();
           ctx.font = '600 16px Inter, system-ui, sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1214,6 +1561,7 @@
         drawFriendlyWitch(dt);
         drawFlyingStar(dt);
         drawFlyingWish(dt);
+        drawFlyingMemory(dt);
         drawFireworks(dt);
 
         if (activeLantern) {
@@ -1280,12 +1628,14 @@
         }
 
         drawSpell(dt);
+        drawJar(dt);
         drawSparks(dt);
         ctx.restore();
         requestAnimationFrame(loop);
       }
 
       canvas.addEventListener('pointerdown', e => {
+        if (activeJar) { pointerActive = true; catchFly(e.clientX, e.clientY); return; }
         if (!activeLantern && !activeSpell) return;
         pointerActive = true;
         mouseSteer = e.pointerType === 'mouse';
@@ -1294,6 +1644,7 @@
         touchLight(targetX, targetY);
       });
       window.addEventListener('pointermove', e => {
+        if (activeJar) { if (pointerActive) catchFly(e.clientX, e.clientY); return; }
         if (!activeLantern && !activeSpell) return;
         if (pointerActive || e.pointerType === 'mouse') {
           mouseSteer = e.pointerType === 'mouse';
@@ -1307,6 +1658,12 @@
 
       window.addEventListener('blur', () => { keys = { left: false, right: false, up: false, down: false }; });
       window.addEventListener('keydown', e => {
+        if (activeJar && e.key === ' ' && !e.repeat) {   // con teclado, la barra espaciadora atrapa una
+          e.preventDefault();
+          const f = activeJar.flies.find(it => it.state === 'free');
+          if (f && document.activeElement?.tagName !== 'BUTTON') takeFly(f);
+          return;
+        }
         if (!activeLantern && !activeSpell) return;
         if (e.key.startsWith('Arrow')) { e.preventDefault(); mouseSteer = false; }
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
@@ -1342,16 +1699,272 @@
         if (text.length > MAX_WORD_LEN) return `Máximo ${MAX_WORD_LEN} letras`;
 
         const norm = normalizeWord(text);
-        const list = phase() === 'wish' ? wishes : released;
+        const list = listFor(phase());
         if (list.some(item => normalizeWord(item.text) === norm)) return MODES[phase()].used;
         return null;
       }
 
+      // Nombre: opcional y guardado solo en este dispositivo.
+      const NAME_KEY = 'portal_1_1_2027_name_v1';
+      const SHARE_URL = 'https://aliasthewho.github.io/newyear/';
+      let playerName = '';
+      try { playerName = (localStorage.getItem(NAME_KEY) || '').slice(0, 20); } catch (_) {}
+      const nameInputs = document.querySelectorAll('.name-input');
+
+      function setName(value, from) {
+        playerName = value.replace(/\s+/g, ' ').trim().slice(0, 20);
+        try { playerName ? localStorage.setItem(NAME_KEY, playerName) : localStorage.removeItem(NAME_KEY); } catch (_) {}
+        nameInputs.forEach(el => { if (el !== from) el.value = playerName; });
+        updateShare();
+        if (from && finalModal.classList.contains('open')) { clearTimeout(cardTimer); cardTimer = setTimeout(renderCard, 350); }
+      }
+      nameInputs.forEach(el => {
+        el.addEventListener('input', () => setName(el.value, el));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); el.blur(); } });
+      });
+
+      // El texto lleva el nombre y el enlace; las palabras solo van en la postal, y si la persona quiere.
+      function shareText() {
+        return phase() === 'done'
+          ? `${playerName ? `${playerName} soltó` : 'Solté'} lo malo del 2026, ${playerName ? 'guardó sus' : 'guardé mis'} recuerdos bonitos y ${playerName ? 'pidió' : 'pedí'} 3 deseos para el 2027. ¡Ahora te toca a ti! ${SHARE_URL}`
+          : `${playerName ? `${playerName} te invita` : 'Te invito'} a despedir el 2026 con magia: suelta lo malo, guarda lo bonito y pide 3 deseos. ${SHARE_URL}`;
+      }
+      function updateShare() {
+        const text = shareText();
+        document.querySelectorAll('[data-share]').forEach(a => { a.href = `https://wa.me/?text=${encodeURIComponent(text)}`; });
+      }
+
+      const finalModal = document.getElementById('finalModal');
+      // --- Postal para compartir: se dibuja aquí mismo, sin enviar nada a un servidor ---
+      const SHARE_QR = [532829055, 273592641, 392045661, 391817821, 391290717, 274265409, 534074751, 1799936, 398993532, 85300081, 510455984, 428450650, 31873548, 437130865, 29441340, 36329346, 182271500, 329113589, 375584980, 388019362, 325282807, 1711391, 533342044, 274027283, 391449076, 391208719, 391445246, 273421114, 534416916];   // código QR de SHARE_URL
+      const showWords = document.getElementById('showWords');
+      const shareCardBtn = document.getElementById('shareCardBtn');
+      const shareNote = document.getElementById('shareNote');
+      const cardPreview = document.getElementById('cardPreview');
+      let cardFile = null, cardUrl = '', cardTurn = 0, cardTimer = null;
+
+      function drawCard() {
+        const cv = document.createElement('canvas');
+        const w = cv.width = 1080, h = cv.height = 1350;
+        const c = cv.getContext('2d');
+        c.imageSmoothingQuality = 'high';
+        const ready = img => img.complete && img.naturalWidth;
+        const fit = (text, font, size, maxW) => {
+          do { c.font = font.replace('$', size); } while (c.measureText(text).width > maxW && --size > 18);
+          return size;
+        };
+
+        // cielo y castillo
+        c.fillStyle = '#0a1024'; c.fillRect(0, 0, w, h);
+        if (ready(bgImg)) {
+          const sh = bgImg.naturalHeight, sw = sh * w / h;
+          c.drawImage(bgImg, bgImg.naturalWidth * 0.29, 0, sw, sh, 0, 0, w, h);
+        }
+        const shade = c.createLinearGradient(0, 0, 0, h);
+        [[0, 0.82], [0.2, 0.42], [0.36, 0.2], [0.5, 0.5], [0.78, 0.72], [1, 0.94]].forEach(([p, a]) => shade.addColorStop(p, `rgba(5, 8, 22, ${a})`));
+        c.fillStyle = shade; c.fillRect(0, 0, w, h);
+        c.strokeStyle = 'rgba(245, 208, 118, 0.75)'; c.lineWidth = 3;
+        c.beginPath(); c.roundRect(24, 24, w - 48, h - 48, 38); c.stroke();
+
+        // título
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.shadowColor = 'rgba(0, 0, 0, 0.9)'; c.shadowBlur = 18;
+        c.fillStyle = '#f5d076';
+        c.font = '600 30px Cinzel, serif';
+        c.fillText('ADIÓS 2026 · HOLA 2027', w / 2, 92);
+        c.fillStyle = '#fff6de';
+        const title = playerName ? `El cielo de ${playerName}` : 'Mi cielo del 2027';
+        fit(title, '700 $px Cinzel, serif', 82, w - 130);
+        c.fillText(title, w / 2, 168);
+        c.shadowBlur = 0;
+
+        // constelación
+        const pts = [[0.13, 0.35], [0.28, 0.95], [0.43, 0.15], [0.58, 0.8], [0.74, 0.05], [0.88, 0.6]].map(([x, y]) => [w * x, 262 + y * 150]);
+        c.strokeStyle = 'rgba(245, 208, 118, 0.75)'; c.lineWidth = 4;
+        c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+        for (const [x, y] of pts) {
+          const g = c.createRadialGradient(x, y, 0, x, y, 52);
+          g.addColorStop(0, 'rgba(255, 236, 160, 0.85)'); g.addColorStop(1, 'rgba(255, 215, 110, 0)');
+          c.fillStyle = g; c.beginPath(); c.arc(x, y, 52, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fffbe6'; c.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 9 : 22;
+            c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+          }
+          c.closePath(); c.fill();
+        }
+        c.font = '600 32px Inter, system-ui, sans-serif';
+        const freed = 'Solté 6 cosas malas y se volvieron estrellas';
+        const fw = c.measureText(freed).width + 64;
+        c.fillStyle = 'rgba(8, 13, 30, 0.82)'; c.beginPath(); c.roundRect((w - fw) / 2, 470, fw, 62, 31); c.fill();
+        c.fillStyle = '#fff0c4'; c.fillText(freed, w / 2, 502);
+
+        // recuerdos y deseos
+        const panel = (x, head, list, hidden, tint, paint) => {
+          const pw = 484, py = 574, ph = 440;
+          c.fillStyle = 'rgba(9, 14, 34, 0.84)'; c.strokeStyle = tint; c.lineWidth = 3;
+          c.beginPath(); c.roundRect(x, py, pw, ph, 34); c.fill(); c.stroke();
+          paint(x + pw / 2, py + 82);
+          c.fillStyle = tint;
+          fit(head, '700 $px Cinzel, serif', 36, pw - 50);
+          c.fillText(head, x + pw / 2, py + 192);
+          c.fillStyle = '#ffffff';
+          if (showWords.checked) {
+            list.forEach((it, i) => {
+              fit(it.text, 'italic 600 $px "Cormorant Garamond", serif', 50, pw - 60);
+              c.fillText(it.text, x + pw / 2, py + 256 + i * 62);
+            });
+          } else {
+            c.font = '600 60px Inter, system-ui, sans-serif'; c.fillText('✦  ✦  ✦', x + pw / 2, py + 284);
+            c.font = 'italic 600 42px "Cormorant Garamond", serif'; c.fillText(hidden, x + pw / 2, py + 362);
+          }
+        };
+        const halo = (x, y, rgb) => {
+          const g = c.createRadialGradient(x, y, 0, x, y, 104);
+          g.addColorStop(0, `rgba(${rgb}, 0.75)`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+          c.fillStyle = g; c.beginPath(); c.arc(x, y, 104, 0, Math.PI * 2); c.fill();
+        };
+        panel(48, 'Lo bonito que guardo', memories, '3 recuerdos secretos', '#ffe08a', (x, y) => {
+          halo(x, y + 14, '255, 226, 110');
+          if (ready(jarImg)) {
+            const half = jarImg.naturalWidth / 2, full = jarImg.naturalHeight;
+            c.drawImage(jarImg, half, 0, half, full, x - 74, y - 72, 148, 148);
+            c.drawImage(jarImg, 0, 0, half, full, x - 74, y - 72, 148, 148);
+          }
+        });
+        panel(548, 'Lo que deseo', wishes, '3 deseos secretos', '#9be7ff', (x, y) => {
+          halo(x - 44, y - 46, '110, 215, 255');
+          if (ready(wandImg)) c.drawImage(wandImg, x - 82, y - 80, 164, 164);
+        });
+
+        // invitación
+        if (ready(lanternImg)) c.drawImage(lanternImg, 46, 1068, 200, 200);
+        const cell = 7, qx = w - 62 - cell * 33, qy = 1062;
+        c.fillStyle = '#fffaf0'; c.beginPath(); c.roundRect(qx, qy, cell * 33, cell * 33, 16); c.fill();
+        c.fillStyle = '#0a1024';
+        SHARE_QR.forEach((row, y) => {
+          for (let x = 0; x < 29; x++) if (row >> (28 - x) & 1) c.fillRect(qx + (x + 2) * cell, qy + (y + 2) * cell, cell, cell);
+        });
+        const mid = (246 + qx) / 2, room = qx - 262;
+        c.fillStyle = '#fff6de';
+        fit('¿Y tú, qué sueltas?', '700 $px Cinzel, serif', 50, room);
+        c.fillText('¿Y tú, qué sueltas?', mid, 1104);
+        c.fillStyle = '#f3e4bb';
+        c.font = '500 32px Inter, system-ui, sans-serif';
+        c.fillText('Crea tu cielo gratis en', mid, 1168);
+        const address = SHARE_URL.replace('https://', '').replace(/\/$/, '');
+        const size = fit(address, '700 $px Inter, system-ui, sans-serif', 36, room - 44);
+        c.fillStyle = '#f5d076'; c.beginPath(); c.roundRect(mid - room / 2, 1206, room, 68, 34); c.fill();
+        c.fillStyle = '#1a1204'; c.font = `700 ${size}px Inter, system-ui, sans-serif`;
+        c.fillText(address, mid, 1241);
+        return cv;
+      }
+
+      const canShareCard = () => !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] }));
+
+      async function renderCard() {
+        const turn = ++cardTurn;
+        cardFile = null;
+        shareCardBtn.disabled = true;
+        shareCardBtn.textContent = 'Preparando tu postal…';
+        try {
+          await Promise.all(['700 82px Cinzel', 'italic 600 50px "Cormorant Garamond"', '700 36px Inter'].map(f => document.fonts.load(f)));
+        } catch (_) {}
+        if (turn !== cardTurn) return;
+        const cv = drawCard();
+        let blob = null;
+        try { blob = await new Promise(done => cv.toBlob(done, 'image/jpeg', 0.92)); } catch (_) {}
+        if (turn !== cardTurn) return;
+        if (!blob) {   // abierto como archivo local: el navegador deja verla, pero no exportarla
+          cardPreview.replaceChildren(cv);
+          shareCardBtn.textContent = 'Compartir mi cielo';
+          shareNote.textContent = 'Para enviar la postal, abre el juego desde su página en internet.';
+          return;
+        }
+        cardFile = new File([blob], 'mi-cielo-2027.jpg', { type: 'image/jpeg' });
+        if (cardUrl) URL.revokeObjectURL(cardUrl);
+        cardUrl = URL.createObjectURL(blob);
+        const img = new Image();
+        img.src = cardUrl; img.alt = '';
+        cardPreview.replaceChildren(img);
+        shareCardBtn.textContent = canShareCard() ? 'Compartir mi cielo' : 'Descargar mi postal';
+        shareCardBtn.disabled = false;
+      }
+
+      function downloadCard() {
+        const a = document.createElement('a');
+        a.href = cardUrl; a.download = cardFile.name;
+        document.body.append(a); a.click(); a.remove();
+        shareNote.textContent = 'Postal descargada. Ya puedes adjuntarla en WhatsApp.';
+      }
+
+      shareCardBtn.addEventListener('click', async () => {
+        if (!cardFile) return;
+        if (!canShareCard()) { downloadCard(); return; }
+        try {
+          await navigator.share({ files: [cardFile], text: shareText() });
+        } catch (err) {
+          if (err.name !== 'AbortError') downloadCard();   // AbortError: la persona cerró el menú
+        }
+      });
+      showWords.addEventListener('change', renderCard);
+
+      function openFinal() {
+        document.getElementById('finalTitle').textContent = playerName ? `¡Lo lograste, ${playerName}!` : '¡Lo lograste!';
+        document.getElementById('finalName').hidden = !!playerName;
+        shareNote.textContent = 'Lo malo que soltaste nunca aparece escrito.';
+        updateShare();
+        finalModal.classList.add('open');
+        renderCard();
+      }
+      document.getElementById('closeFinalBtn').addEventListener('click', () => finalModal.classList.remove('open'));
+      finalModal.addEventListener('click', e => { if (e.target === finalModal) finalModal.classList.remove('open'); });
+
+      const menuModal = document.getElementById('menuModal');
+      function openMenu() {
+        const left = pending();
+        const first = left.length === STAGES.length;
+        document.getElementById('menuName').hidden = !first && !!playerName;
+        document.getElementById('menuTitle').textContent = first ? '¿Con qué quieres empezar?'
+          : playerName ? `${playerName}, ¿qué sigue?` : '¿Qué quieres hacer ahora?';
+        document.getElementById('menuDesc').textContent = first ? 'Tú eliges el orden de la magia.' : 'Elige una de las dos que quedan.';
+        menuModal.querySelectorAll('.stage').forEach(btn => {
+          const ready = !left.some(st => st.id === btn.dataset.stage);
+          const small = btn.querySelector('small');
+          small.dataset.text ||= small.textContent;
+          small.textContent = ready ? '✓ ¡Listo!' : small.dataset.text;
+          btn.disabled = ready;
+        });
+        menuModal.classList.add('open');
+      }
+      menuModal.querySelectorAll('.stage').forEach(btn => btn.addEventListener('click', () => {
+        chosen = btn.dataset.stage;
+        menuModal.classList.remove('open');
+        updateCounters();
+        openCompose();
+      }));
+      menuModal.addEventListener('click', e => { if (e.target === menuModal) menuModal.classList.remove('open'); });
+
+      // Si cancela antes de empezar una etapa, puede volver a elegir.
+      function closeCompose() {
+        composeModal.classList.remove('open');
+        if (chosen && !listFor(chosen).length && pending().length > 1) {
+          chosen = null;
+          updateCounters();
+          openMenu();
+        }
+      }
+
       openComposeBtn.addEventListener('click', () => {
         if (busy()) return;
-        if (phase() === 'done') { historyBtn.click(); return; }
+        if (phase() === 'done') openFinal();
+        else if (phase() === 'menu') openMenu();
+        else openCompose();
+      });
+      function openCompose() {
+        intentionInput.value = '';
         const mode = MODES[phase()];
-        const used = (phase() === 'wish' ? wishes : released).map(it => normalizeWord(it.text));
+        const used = listFor(phase()).map(it => normalizeWord(it.text));
         document.getElementById('composeTitle').textContent = mode.title;
         document.getElementById('composeDesc').textContent = mode.desc;
         intentionInput.placeholder = mode.placeholder;
@@ -1368,13 +1981,13 @@
           return chip;
         }));
         composeModal.classList.add('open');
-      });
-      cancelComposeBtn.addEventListener('click', () => composeModal.classList.remove('open'));
-      composeModal.addEventListener('click', e => { if (e.target === composeModal) composeModal.classList.remove('open'); });
+      }
+      cancelComposeBtn.addEventListener('click', closeCompose);
+      composeModal.addEventListener('click', e => { if (e.target === composeModal) closeCompose(); });
       launchBtn.addEventListener('click', () => launch(intentionInput.value));
 
       function launch(raw) {
-        if (busy() || phase() === 'done') return;
+        if (busy() || !MODES[phase()]) return;
         const text = raw.trim().replace(/\s+/g, ' ');
         const error = validateText(text);
         if (error) { formError.textContent = error; return; }
@@ -1390,9 +2003,23 @@
             next: 0, end: 0, tilt: 0, x: W * 0.5, y: H * 0.5
           };
           fireworksLeft = 0;
+        } else if (phase() === 'memory') {
+          const levels = [0.55, 0.1, 0.8, 0.35, 0.95, 0.2, 0.65];
+          activeJar = {
+            text, taken: 0, end: 0, age: 0, hop: 0, popped: false,
+            flies: levels.map((level, i) => ({
+              level, state: 'free', x: 0, y: 0, t: 0, dir: 1,
+              phase: i * 1.9 + memories.length, speed: 0.55 + (i % 3) * 0.14 + memories.length * 0.08
+            }))
+          };
+          placeJar(activeJar);
+          document.getElementById('gameHud').textContent = jarHud(0);
+          document.activeElement?.blur();
+          fireworksLeft = 0;
         } else activeLantern = { text, x: W * 0.5, y: horizonY, baseY: horizonY, size: lanternSize(), tilt: 0, invuln: 1.2 };
-        targetX = (activeLantern || activeSpell).x;
-        targetY = (activeLantern || activeSpell).y;
+        const piece = activeLantern || activeSpell || activeJar;
+        targetX = piece.x;
+        targetY = piece.y;
         pointerActive = false;
         mouseSteer = false;
         toastEl.classList.remove('show');
@@ -1411,14 +2038,16 @@
           div.append(num, txt);
           return div;
         };
-        if (released.length) {
+        if (released.length || memories.length || wishes.length) {
           historyList.replaceChildren(
             ...wishes.map(it => row(it, '🪄', 'wish')),
+            ...memories.map(it => row(it, '✨', 'memory')),
             ...released.map(it => row(it, '⭐', ''))
           );
         } else {
-          historyList.innerHTML = '<div class="empty-history">Aún no has soltado ningún globo.</div>';
+          historyList.innerHTML = '<div class="empty-history">Aún no tienes estrellas.</div>';
         }
+        updateShare();
         historyModal.classList.add('open');
       });
       closeHistoryBtn.addEventListener('click', () => historyModal.classList.remove('open'));
@@ -1427,6 +2056,12 @@
       resetBtn.addEventListener('click', () => {
         released = [];
         wishes = [];
+        memories = [];
+        chosen = null;
+        showWords.checked = true;
+        setName('');
+        flyingMemory = null;
+        activeJar = null;
         flyingStar = null;
         flyingWish = null;
         activeLantern = null;
@@ -1436,8 +2071,9 @@
         fireworksLeft = 0;
         saveState();
         updateCounters();
-        historyList.innerHTML = '<div class="empty-history">Aún no has soltado ningún globo.</div>';
-        showToast('Historial reiniciado', 1400);
+        historyList.innerHTML = '<div class="empty-history">Aún no tienes estrellas.</div>';
+        historyModal.classList.remove('open');
+        openMenu();
       });
 
       const HELP_KEY = 'portal_1_1_2027_tutorial_v1';
@@ -1445,21 +2081,25 @@
       function closeHelp() {
         helpModal.classList.remove('open');
         try { localStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+        if (!busy() && phase() === 'menu') openMenu();
       }
       document.getElementById('helpBtn').addEventListener('click', () => {
-        if (!activeLantern && !activeSpell) helpModal.classList.add('open');
+        if (!activeLantern && !activeSpell && !activeJar) helpModal.classList.add('open');
       });
       document.getElementById('closeHelpBtn').addEventListener('click', closeHelp);
       helpModal.addEventListener('click', e => { if (e.target === helpModal) closeHelp(); });
 
       loadState();
       try {
-        if (!released.length && !localStorage.getItem(HELP_KEY)) helpModal.classList.add('open');
+        if (pending().length === STAGES.length && !localStorage.getItem(HELP_KEY)) helpModal.classList.add('open');
       } catch (_) {}
       window.addEventListener('resize', resize);
       resize();
       document.fonts?.ready.then(layoutStars);
+      nameInputs.forEach(el => { el.value = playerName; });
+      updateShare();
       updateCounters();
+      if (phase() === 'menu' && !helpModal.classList.contains('open')) openMenu();
       requestAnimationFrame(loop);
     })();
   </script>
