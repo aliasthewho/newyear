@@ -7,7 +7,7 @@
 
   <!-- Open Graph para compartir por WhatsApp / redes -->
   <meta property="og:title" content="Portal 1/1 · Reloj de Magos 2027" />
-  <meta property="og:description" content="Suelta 6 cosas que no te llevas al 2027 y conviértelas en estrellas esquivando brujas y dragones." />
+  <meta property="og:description" content="Suelta 6 cosas que no te llevas al 2027 y conviértelas en estrellas y pide 3 deseos con tu varita mágica." />
   <meta property="og:image" content="https://aliasthewho.github.io/newyear/fondo.jpg" />
   <meta property="og:type" content="website" />
 
@@ -389,6 +389,7 @@
     .history-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
     .history-item { padding: 10px 13px; border-radius: 12px; background: rgba(245, 208, 118, 0.08); border: 1px solid rgba(245, 208, 118, 0.22); font-family: 'Cormorant Garamond', serif; font-size: 17px; display: flex; gap: 10px; }
     .history-item span.num { color: var(--gold); font-family: 'Cinzel', serif; font-size: 13px; }
+    .history-item.wish { background: rgba(120, 215, 255, 0.1); border-color: rgba(120, 215, 255, 0.35); }
     .empty-history { text-align: center; color: rgba(248, 243, 230, 0.65); font-style: italic; padding: 18px 0; }
   </style>
 </head>
@@ -397,14 +398,14 @@
   <div class="vignette-top"></div>
   <div class="vignette-bottom"></div>
 
-  <div class="counter-pill" id="counterPill" aria-label="Globos soltados">
-    <span>✦</span>
+  <div class="counter-pill" id="counterPill" >
+    <span id="counterIcon">✦</span>
     <span class="value" id="counterText">0/6</span>
   </div>
 
   <div class="top-actions">
     <button class="icon-btn" id="helpBtn" title="Cómo jugar" aria-label="Cómo jugar">?</button>
-    <button class="icon-btn" id="historyBtn" title="Globos soltados">📜</button>
+    <button class="icon-btn" id="historyBtn" title="Mis estrellas" aria-label="Mis estrellas">📜</button>
     <button class="icon-btn" id="soundBtn" title="Sonido ambiental">🔇</button>
   </div>
 
@@ -436,24 +437,16 @@
     <button class="magic-btn" id="openComposeBtn">✦ Soltar un globo (0/6) ✦</button>
   </div>
 
-  <div class="game-hud">Mueve el globo con el dedo y esquiva brujas y dragones</div>
+  <div class="game-hud" id="gameHud">Mueve el globo con el dedo y esquiva brujas y dragones</div>
   <div class="toast" id="toast"></div>
 
   <div class="modal-backdrop" id="composeModal">
     <div class="modal-card">
-      <h2>¿Qué no te llevas al 2027?</h2>
-      <p class="desc">Toca una palabra o escribe la tuya. ¡Se convertirá en estrella!</p>
+      <h2 id="composeTitle">¿Qué no te llevas al 2027?</h2>
+      <p class="desc" id="composeDesc">Toca una palabra o escribe la tuya. ¡Se convertirá en estrella!</p>
       <input id="intentionInput" class="intention-input" type="text" maxlength="18" autocomplete="off" enterkeyhint="go" aria-label="Lo que quieres soltar" placeholder="Ej: Mis miedos" />
       <p class="form-error" id="formError" role="alert"></p>
-      <div class="chips">
-        <button class="chip" type="button" data-text="Miedo">Miedo</button>
-        <button class="chip" type="button" data-text="Peleas">Peleas</button>
-        <button class="chip" type="button" data-text="Pereza">Pereza</button>
-        <button class="chip" type="button" data-text="Enojo">Enojo</button>
-        <button class="chip" type="button" data-text="Tristeza">Tristeza</button>
-        <button class="chip" type="button" data-text="Celos">Celos</button>
-        <button class="chip" type="button" data-text="Quejas">Quejas</button>
-        <button class="chip" type="button" data-text="Gritos">Gritos</button>
+      <div class="chips" id="chips">
       </div>
       <div class="modal-actions">
         <div class="modal-actions-right">
@@ -477,7 +470,7 @@
         <li><span class="pic" aria-hidden="true">👆</span><span>Toca <b>Soltar un globo</b> y elige lo que no te llevas al 2027.</span></li>
         <li><span class="pic"><img src="globo.png" alt="" /></span><span>El globo sube solo. <b>Muévelo con el dedo.</b></span></li>
         <li><span class="pic"><img src="dragon.png" alt="" /></span><span>Esquiva brujas y dragones. Si te tocan, ¡sigues jugando!</span></li>
-        <li><span class="pic" aria-hidden="true">⭐</span><span>Junta <b>6 estrellas</b> y descubre la sorpresa.</span></li>
+        <li><span class="pic"><img src="varita.png" alt="" /></span><span>Junta <b>6 estrellas</b> y pide <b>3 deseos</b> con tu varita mágica.</span></li>
       </ol>
       <button class="btn-primary" type="button" id="closeHelpBtn">¡A jugar!</button>
     </div>
@@ -485,8 +478,8 @@
 
   <div class="modal-backdrop" id="historyModal">
     <div class="modal-card">
-      <h2>Estrellas del 2026</h2>
-      <p class="desc">Lo que ya soltaste hacia el Portal 1/1 · 2027</p>
+      <h2>Mis estrellas</h2>
+      <p class="desc">Lo que soltaste del 2026 y tus deseos para el 2027</p>
       <div class="history-list" id="historyList"></div>
       <div class="modal-actions">
         <button class="btn-ghost" type="button" id="resetBtn">Reiniciar</button>
@@ -508,6 +501,8 @@
       const lanternImg = new Image(); lanternImg.src = 'globo.png';
       const witchImg = new Image(); witchImg.src = 'bruja.png';
       const dragonImg = new Image(); dragonImg.src = 'dragon.png';
+      const wandImg = new Image(); wandImg.src = 'varita.png';
+      const WAND_TIP = { x: 0.178, y: 0.133 };   // dónde está el cristal dentro de la imagen
 
       const counterText = document.getElementById('counterText');
       const openComposeBtn = document.getElementById('openComposeBtn');
@@ -534,7 +529,36 @@
       const CLIMB_SECONDS = 9;      // tiempo de subida sin choques
       const HIT_SETBACK = 0.08;     // parte de la pantalla que baja al chocar
       const SHIELD_SECONDS = 2;
+      const MAX_WISHES = 3;
+      // Figuras que dibuja la varita: luces en orden, de -1 a 1 desde el centro.
+      const SPELLS = [
+        [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]],
+        [[0, -0.85], [0.85, 0.6], [-0.85, 0.6], [0, -0.85]],
+        [[-0.55, 0.8], [0, -0.9], [0.55, 0.8], [-0.88, -0.25], [0.88, -0.25], [-0.55, 0.8]]
+      ];
+      const MODES = {
+        lantern: {
+          title: '¿Qué no te llevas al 2027?',
+          desc: 'Toca una palabra o escribe la tuya. ¡Se convertirá en estrella!',
+          placeholder: 'Ej: Mis miedos', action: 'Encender y soltar', label: 'Lo que quieres soltar',
+          used: 'Esa ya la soltaste, elige otra',
+          hud: 'Mueve el globo con el dedo y esquiva brujas y dragones',
+          chips: ['Miedo', 'Peleas', 'Pereza', 'Enojo', 'Tristeza', 'Celos', 'Quejas', 'Gritos']
+        },
+        wish: {
+          title: '¿Qué deseas para el 2027?',
+          desc: 'Elige un deseo y dibuja el hechizo con tu varita.',
+          placeholder: 'Ej: Más amigos', action: '¡Hacer magia!', label: 'Tu deseo',
+          used: 'Ese deseo ya lo pediste, elige otro',
+          hud: 'Toca las luces en orden con la varita',
+          chips: ['Salud', 'Amigos', 'Aventuras', 'Alegría', 'Aprender', 'Viajar', 'Paz', 'Jugar más']
+        }
+      };
       let released = [];
+      let wishes = [];
+      let wishSlots = [];
+      let flyingWish = null;
+      let activeSpell = null;
       let starSlots = [];
       let flyingStar = null;
       let bgStars = [];
@@ -562,12 +586,19 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.released)) released = parsed.released.filter(it => it && typeof it.text === 'string').slice(0, MAX_LANTERNS);
+          if (released.length === MAX_LANTERNS && Array.isArray(parsed.wishes)) wishes = parsed.wishes.filter(it => it && typeof it.text === 'string').slice(0, MAX_WISHES);
         } catch (_) {}
       }
 
+      function phase() {
+        if (released.length < MAX_LANTERNS) return 'lantern';
+        return wishes.length < MAX_WISHES ? 'wish' : 'done';
+      }
+      const busy = () => activeLantern || activeSpell || flyingStar || flyingWish;
+
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ released }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ released, wishes }));
         } catch (_) {}
       }
 
@@ -619,11 +650,13 @@
       }
 
       function updateCounters() {
-        const label = `${released.length}/${MAX_LANTERNS}`;
+        const now = phase();
+        const label = now === 'lantern' ? `${released.length}/${MAX_LANTERNS}` : `${wishes.length}/${MAX_WISHES}`;
         counterText.textContent = label;
-        openComposeBtn.textContent = released.length >= MAX_LANTERNS
-          ? '✦ ¡Constelación completa! ✦'
-          : `✦ Soltar un globo (${label}) ✦`;
+        document.getElementById('counterIcon').textContent = now === 'lantern' ? '✦' : '🪄';
+        openComposeBtn.textContent = now === 'lantern' ? `✦ Soltar un globo (${label}) ✦`
+          : now === 'wish' ? `✦ Pedir un deseo (${label}) ✦`
+          : '✦ ¡Feliz 2027! ✦';
       }
 
       function resize() {
@@ -643,6 +676,10 @@
           if (activeLantern) {
             activeLantern.x *= kx; activeLantern.y *= ky; activeLantern.baseY *= ky;
             activeLantern.size = lanternSize();
+          }
+          if (activeSpell) {
+            activeSpell.x *= kx; activeSpell.y *= ky;
+            activeSpell.points = spellPoints(activeSpell.shape);
           }
         }
         layoutStars();
@@ -672,6 +709,16 @@
         const band = Math.max(40, Math.min(H * 0.18, H - 110 - top));
         const shape = [[0.12, 0.35], [0.28, 0.95], [0.43, 0.15], [0.58, 0.8], [0.74, 0.05], [0.88, 0.6]];
         starSlots = shape.map(([x, y], i) => ({ x: W * x, y: top + band * y, phase: i * 1.1 }));
+        const dockTop = H - 78;
+        const wishY = Math.min(top + band + Math.max(34, H * 0.07), dockTop - 58);
+        wishSlots = [0.18, 0.5, 0.82].map((x, i) => ({ x: W * x, y: wishY + (i === 1 ? 18 : 0), phase: 2 + i * 1.7 }));
+      }
+
+      function spellPoints(shape) {
+        const top = 84, bottom = H - 96;
+        const half = Math.min(W * 0.4, (bottom - top) / 2, 210);
+        const cy = Math.min((top + bottom) / 2, H * 0.48);
+        return SPELLS[shape].map(([x, y]) => ({ x: W * 0.5 + x * half, y: Math.max(top + half, cy) + y * half * 0.95 }));
       }
 
       function getDifficultyFactor() {
@@ -718,8 +765,8 @@
         }
       }
 
-      function startFireworks() {
-        fireworksLeft = calmMotion ? 6 : 28;
+      function startFireworks(count) {
+        fireworksLeft = count;
         nextRocket = 0;
       }
 
@@ -803,6 +850,8 @@
         }
         ctx.globalAlpha = 1;
 
+        ctx.save();
+        if (activeSpell) ctx.globalAlpha = 0.25;
         const shown = released.length - (flyingStar ? 1 : 0);
         if (shown >= MAX_LANTERNS) {
           ctx.save();
@@ -814,6 +863,167 @@
           ctx.restore();
         }
         for (let i = 0; i < shown; i++) drawStar(starSlots[i].x, starSlots[i].y, starSlots[i].phase);
+        const wishesShown = wishes.length - (flyingWish ? 1 : 0);
+        for (let i = 0; i < wishesShown; i++) {
+          const st = wishSlots[i];
+          drawWishStar(st.x, st.y, st.phase);
+          if (!activeLantern && !activeSpell) drawLabel(wishes[i].text, st.x, st.y + 33, W * 0.31);
+        }
+        ctx.restore();
+      }
+
+      function drawLabel(text, x, y, maxW) {
+        ctx.save();
+        let size = 16;
+        do { ctx.font = `italic 600 ${size}px "Cormorant Garamond", serif`; } while (ctx.measureText(text).width > maxW - 18 && --size > 9);
+        const w = ctx.measureText(text).width + 18;
+        ctx.fillStyle = 'rgba(8, 13, 30, 0.82)';
+        ctx.strokeStyle = 'rgba(140, 225, 255, 0.55)';
+        ctx.beginPath(); ctx.roundRect(x - w / 2, y - 11, w, 22, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#eafaff';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawWishStar(x, y, phase) {
+        const pulse = 0.8 + 0.2 * Math.sin(time * 2.8 + phase);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 30);
+        g.addColorStop(0, `rgba(150, 232, 255, ${0.75 * pulse})`); g.addColorStop(1, 'rgba(90, 200, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f2fdff';
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const a = i * Math.PI / 8 - Math.PI / 2, rad = i % 2 ? 3.4 : (i % 4 ? 7 : 15 * pulse);
+          ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+
+      function drawFlyingWish(dt) {
+        if (!flyingWish) return;
+        flyingWish.t = Math.min(1, flyingWish.t + dt / 1.2);
+        const slot = wishSlots[wishes.length - 1];
+        const e = 1 - Math.pow(1 - flyingWish.t, 3);
+        const x = flyingWish.x + (slot.x - flyingWish.x) * e;
+        const y = flyingWish.y + (slot.y - flyingWish.y) * e - Math.sin(e * Math.PI) * H * 0.12;
+        drawWishStar(x, y, 0);
+        dust(x, y, 2);
+        if (flyingWish.t < 1) return;
+        flyingWish = null;
+        burstSparks(slot.x, slot.y, 22, '#a8ecff');
+        if (phase() === 'done') {
+          showToast('✦ ¡Deseos lanzados! ¡Feliz 2027! ✦', 4500);
+          startFireworks(calmMotion ? 6 : 28);
+        } else {
+          showToast(`✦ Deseo ${wishes.length} de ${MAX_WISHES} ✦`, 1800);
+        }
+      }
+
+      function dust(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          sparks.push({
+            x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40 - 15,
+            life: 0.4 + Math.random() * 0.5, maxLife: 0.9, r: 1 + Math.random() * 2,
+            color: Math.random() < 0.45 ? '#ffd97d' : '#9be7ff'
+          });
+        }
+      }
+
+      // Cuenta la luz si la varita o el dedo pasan cerca: así no falla en teléfonos lentos.
+      function touchLight(x, y) {
+        const sp = activeSpell;
+        if (!sp || sp.next >= sp.points.length) return;
+        const goal = sp.points[sp.next];
+        if (Math.hypot(goal.x - x, goal.y - y) > 36) return;
+        burstSparks(goal.x, goal.y, 20, sp.next % 2 ? '#9be7ff' : '#ffd97d');
+        playChime([523.25, 587.33, 659.25, 783.99, 880, 1046.5][sp.next], 0.6, 0.09);
+        navigator.vibrate?.(20);
+        sp.next++;
+      }
+
+      // Hechizo: el jugador lleva la punta de la varita de luz en luz.
+      function drawSpell(dt) {
+        const sp = activeSpell;
+        if (!sp) return;
+        const keySpeed = 340;
+        if (keys.left) targetX -= keySpeed * dt;
+        if (keys.right) targetX += keySpeed * dt;
+        if (keys.up) targetY -= keySpeed * dt;
+        if (keys.down) targetY += keySpeed * dt;
+        targetX = Math.max(8, Math.min(W - 8, targetX));
+        targetY = Math.max(24, Math.min(H - 60, targetY));
+        const px = sp.x, py = sp.y;
+        sp.x += (targetX - sp.x) * Math.min(1, dt * 14);
+        sp.y += (targetY - sp.y) * Math.min(1, dt * 14);
+        sp.tilt += (Math.max(-0.3, Math.min(0.3, (sp.x - px) * 0.025)) - sp.tilt) * Math.min(1, dt * 8);
+
+        const pts = sp.points;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.setLineDash([3, 11]);
+        ctx.strokeStyle = 'rgba(190, 238, 255, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (sp.next > 0) {
+          for (const [w, c] of [[14, 'rgba(110, 215, 255, 0.28)'], [5, '#e9fbff']]) {
+            ctx.lineWidth = w; ctx.strokeStyle = c;
+            ctx.beginPath();
+            for (let i = 0; i < sp.next; i++) i ? ctx.lineTo(pts[i].x, pts[i].y) : ctx.moveTo(pts[i].x, pts[i].y);
+            if (sp.next < pts.length) ctx.lineTo(sp.x, sp.y);
+            ctx.stroke();
+          }
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        pts.forEach((p, i) => {
+          if (i === pts.length - 1 && sp.closed && i !== sp.next) return;
+          const isNext = i === sp.next, done = i < sp.next;
+          const rad = isNext ? 19 + 4 * Math.sin(time * 6) : 15;
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 2.1);
+          g.addColorStop(0, isNext ? 'rgba(255, 217, 125, 0.95)' : 'rgba(130, 222, 255, 0.7)');
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad * 2.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = done ? '#e9fbff' : isNext ? '#ffe9ad' : 'rgba(14, 26, 56, 0.92)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = done || isNext ? '#2a1a3e' : '#cdf2ff';
+          ctx.font = '600 16px Inter, system-ui, sans-serif';
+          ctx.fillText(done ? '✓' : String(i + 1), p.x, p.y + 1);
+        });
+        ctx.restore();
+
+        if (sp.next < pts.length) {
+          touchLight(sp.x, sp.y);
+        } else {
+          sp.end += dt;
+          for (const p of pts) if (Math.random() < 0.35) dust(p.x, p.y, 1);
+        }
+
+        if (Math.random() < 0.7) dust(sp.x, sp.y, 1);
+        const size = Math.max(150, Math.min(250, Math.min(W, H) * 0.5));
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(sp.tilt);
+        if (wandImg.complete && wandImg.naturalWidth) ctx.drawImage(wandImg, -WAND_TIP.x * size, -WAND_TIP.y * size, size, size);
+        ctx.restore();
+
+        if (sp.end > 0.7) {
+          burstSparks(W * 0.5, H * 0.48, 40, '#a8ecff');
+          playChime(1174.66, 1, 0.09);
+          navigator.vibrate?.([25, 40, 25]);
+          wishes.push({ text: sp.text });
+          flyingWish = { x: W * 0.5, y: H * 0.48, t: 0 };
+          saveState();
+          activeSpell = null;
+          pointerActive = false;
+          document.body.classList.remove('playing');
+          updateCounters();
+        }
       }
 
       function drawStar(x, y, phase) {
@@ -840,14 +1050,15 @@
         flyingStar = null;
         burstSparks(slot.x, slot.y, 18, '#fff2a8');
         if (released.length >= MAX_LANTERNS) {
-          showToast('✦ ¡Lo lograste! ¡Feliz 2027! ✦', 4000);
-          startFireworks();
+          showToast('✦ ¡Ahora pide 3 deseos! ✦', 4000);
+          startFireworks(calmMotion ? 2 : 6);
         } else {
           showToast(`✦ Estrella ${released.length} de ${MAX_LANTERNS} ✦`, 1800);
         }
       }
 
       function drawWitches(dt) {
+        if (activeSpell) return;
         const factor = getDifficultyFactor() * (activeLantern ? 1.08 : 1);
         for (let i = 0; i < witches.length; i++) {
           const w = witches[i];
@@ -868,6 +1079,7 @@
       }
 
       function drawDragons(dt) {
+        if (activeSpell) return;
         const factor = getDifficultyFactor() * (activeLantern ? 1.08 : 1);
         for (let i = 0; i < dragons.length; i++) {
           const d = dragons[i];
@@ -901,7 +1113,7 @@
 
       // Entre globo y globo, una bruja cruza la pantalla y saluda.
       function drawFriendlyWitch(dt) {
-        if (activeLantern || flyingStar || fireworksLeft > 0 || document.querySelector('.modal-backdrop.open')) { visitor = null; return; }
+        if (busy() || fireworksLeft > 0 || document.querySelector('.modal-backdrop.open')) { visitor = null; return; }
         if (!visitor) {
           visitorTimer -= dt;
           if (visitorTimer > 0) return;
@@ -922,7 +1134,7 @@
         ctx.restore();
 
         if (visitor.p > 0.25 && visitor.p < 0.75) {
-          const msg = released.length >= MAX_LANTERNS ? '¡Feliz 2027!' : '¡Hola! 👋';
+          const msg = phase() === 'done' ? '¡Feliz 2027!' : phase() === 'wish' ? '¡Pide un deseo!' : '¡Hola! 👋';
           ctx.save();
           ctx.font = '600 16px Inter, system-ui, sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1001,6 +1213,7 @@
         drawWitches(dt);
         drawFriendlyWitch(dt);
         drawFlyingStar(dt);
+        drawFlyingWish(dt);
         drawFireworks(dt);
 
         if (activeLantern) {
@@ -1066,24 +1279,27 @@
           }
         }
 
+        drawSpell(dt);
         drawSparks(dt);
         ctx.restore();
         requestAnimationFrame(loop);
       }
 
       canvas.addEventListener('pointerdown', e => {
-        if (!activeLantern) return;
+        if (!activeLantern && !activeSpell) return;
         pointerActive = true;
         mouseSteer = e.pointerType === 'mouse';
         targetX = e.clientX;
-        targetY = e.clientY - (e.pointerType === 'touch' ? 28 : 0);
+        targetY = e.clientY - (e.pointerType === 'touch' ? (activeSpell ? 44 : 28) : 0);
+        touchLight(targetX, targetY);
       });
       window.addEventListener('pointermove', e => {
-        if (!activeLantern) return;
+        if (!activeLantern && !activeSpell) return;
         if (pointerActive || e.pointerType === 'mouse') {
           mouseSteer = e.pointerType === 'mouse';
           targetX = e.clientX;
-          targetY = e.clientY - (e.pointerType === 'touch' ? 28 : 0);
+          targetY = e.clientY - (e.pointerType === 'touch' ? (activeSpell ? 44 : 28) : 0);
+          touchLight(targetX, targetY);
         }
       });
       window.addEventListener('pointerup', () => { pointerActive = false; });
@@ -1091,7 +1307,7 @@
 
       window.addEventListener('blur', () => { keys = { left: false, right: false, up: false, down: false }; });
       window.addEventListener('keydown', e => {
-        if (!activeLantern) return;
+        if (!activeLantern && !activeSpell) return;
         if (e.key.startsWith('Arrow')) { e.preventDefault(); mouseSteer = false; }
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
@@ -1126,40 +1342,57 @@
         if (text.length > MAX_WORD_LEN) return `Máximo ${MAX_WORD_LEN} letras`;
 
         const norm = normalizeWord(text);
-        const alreadyReleased = released.some(item => normalizeWord(item.text) === norm);
-        const alreadyFlying = activeLantern && normalizeWord(activeLantern.text) === norm;
-        if (alreadyReleased || alreadyFlying) return 'Esa ya la soltaste, elige otra';
+        const list = phase() === 'wish' ? wishes : released;
+        if (list.some(item => normalizeWord(item.text) === norm)) return MODES[phase()].used;
         return null;
       }
 
       openComposeBtn.addEventListener('click', () => {
-        if (released.length >= MAX_LANTERNS) {
-          historyBtn.click();
-          return;
-        }
-        if (activeLantern || flyingStar) return;
+        if (busy()) return;
+        if (phase() === 'done') { historyBtn.click(); return; }
+        const mode = MODES[phase()];
+        const used = (phase() === 'wish' ? wishes : released).map(it => normalizeWord(it.text));
+        document.getElementById('composeTitle').textContent = mode.title;
+        document.getElementById('composeDesc').textContent = mode.desc;
+        intentionInput.placeholder = mode.placeholder;
+        intentionInput.setAttribute('aria-label', mode.label);
+        launchBtn.textContent = mode.action;
         formError.textContent = '';
-        document.querySelectorAll('.chip').forEach(c => {
-          c.disabled = released.some(it => normalizeWord(it.text) === normalizeWord(c.dataset.text));
-        });
+        document.getElementById('chips').replaceChildren(...mode.chips.map(text => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.dataset.text = chip.textContent = text;
+          chip.disabled = used.includes(normalizeWord(text));
+          chip.addEventListener('click', () => launch(text));
+          return chip;
+        }));
         composeModal.classList.add('open');
       });
       cancelComposeBtn.addEventListener('click', () => composeModal.classList.remove('open'));
       composeModal.addEventListener('click', e => { if (e.target === composeModal) composeModal.classList.remove('open'); });
-      document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => launch(chip.dataset.text)));
       launchBtn.addEventListener('click', () => launch(intentionInput.value));
 
       function launch(raw) {
-        if (activeLantern) return;
+        if (busy() || phase() === 'done') return;
         const text = raw.trim().replace(/\s+/g, ' ');
         const error = validateText(text);
         if (error) { formError.textContent = error; return; }
         composeModal.classList.remove('open');
         intentionInput.value = '';
         intentionInput.blur();
-        activeLantern = { text, x: W * 0.5, y: horizonY, baseY: horizonY, size: lanternSize(), tilt: 0, invuln: 1.2 };
-        targetX = activeLantern.x;
-        targetY = activeLantern.y;
+        document.getElementById('gameHud').textContent = phase() === 'wish' ? `Deseo: ${text} · ${MODES.wish.hud}` : MODES.lantern.hud;
+        if (phase() === 'wish') {
+          const shape = wishes.length % SPELLS.length;
+          const f = SPELLS[shape], z = f[f.length - 1];
+          activeSpell = {
+            text, shape, points: spellPoints(shape), closed: f[0][0] === z[0] && f[0][1] === z[1],
+            next: 0, end: 0, tilt: 0, x: W * 0.5, y: H * 0.5
+          };
+          fireworksLeft = 0;
+        } else activeLantern = { text, x: W * 0.5, y: horizonY, baseY: horizonY, size: lanternSize(), tilt: 0, invuln: 1.2 };
+        targetX = (activeLantern || activeSpell).x;
+        targetY = (activeLantern || activeSpell).y;
         pointerActive = false;
         mouseSteer = false;
         toastEl.classList.remove('show');
@@ -1168,9 +1401,24 @@
       }
 
       historyBtn.addEventListener('click', () => {
-        historyList.innerHTML = released.length
-          ? released.map((it, i) => `<div class="history-item"><span class="num">${i + 1}.</span><span>${it.text.replace(/</g, '&lt;')}</span></div>`).join('')
-          : '<div class="empty-history">Aún no has soltado ningún globo.</div>';
+        const row = (it, icon, cls) => {
+          const div = document.createElement('div');
+          div.className = `history-item ${cls}`;
+          const num = document.createElement('span');
+          num.className = 'num'; num.textContent = icon;
+          const txt = document.createElement('span');
+          txt.textContent = it.text;
+          div.append(num, txt);
+          return div;
+        };
+        if (released.length) {
+          historyList.replaceChildren(
+            ...wishes.map(it => row(it, '🪄', 'wish')),
+            ...released.map(it => row(it, '⭐', ''))
+          );
+        } else {
+          historyList.innerHTML = '<div class="empty-history">Aún no has soltado ningún globo.</div>';
+        }
         historyModal.classList.add('open');
       });
       closeHistoryBtn.addEventListener('click', () => historyModal.classList.remove('open'));
@@ -1178,7 +1426,12 @@
 
       resetBtn.addEventListener('click', () => {
         released = [];
+        wishes = [];
         flyingStar = null;
+        flyingWish = null;
+        activeLantern = null;
+        activeSpell = null;
+        document.body.classList.remove('playing');
         rockets = [];
         fireworksLeft = 0;
         saveState();
@@ -1194,7 +1447,7 @@
         try { localStorage.setItem(HELP_KEY, '1'); } catch (_) {}
       }
       document.getElementById('helpBtn').addEventListener('click', () => {
-        if (!activeLantern) helpModal.classList.add('open');
+        if (!activeLantern && !activeSpell) helpModal.classList.add('open');
       });
       document.getElementById('closeHelpBtn').addEventListener('click', closeHelp);
       helpModal.addEventListener('click', e => { if (e.target === helpModal) closeHelp(); });
