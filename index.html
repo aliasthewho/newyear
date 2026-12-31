@@ -7,7 +7,7 @@
 
   <!-- Open Graph para compartir por WhatsApp / redes -->
   <meta property="og:title" content="Portal 1/1 · Reloj de Magos 2027" />
-  <meta property="og:description" content="Suelta 6 cosas que no te llevas al 2027 y guarda 3 recuerdos bonitos con luciérnagas y pide 3 deseos con tu varita mágica." />
+  <meta property="og:description" content="Suelta 3 cosas que no te llevas al 2027 y guarda 3 recuerdos bonitos con luciérnagas y pide 3 deseos con tu varita mágica." />
   <meta property="og:image" content="https://aliasthewho.github.io/newyear/fondo.jpg" />
   <meta property="og:type" content="website" />
 
@@ -22,6 +22,7 @@
       --glass-border: rgba(245, 208, 118, 0.52);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -74,7 +75,7 @@
     .counter-pill {
       position: fixed;
       top: calc(12px + var(--safe-top));
-      left: 12px;
+      left: calc(64px + var(--safe-left));
       z-index: 22;
       height: 44px;
       padding: 0 14px;
@@ -95,6 +96,25 @@
     }
 
     .counter-pill .value { color: #fff6de; }
+
+    /* Por encima de las ventanas (40): siempre se puede reiniciar. */
+    .reset-btn {
+      position: fixed; top: calc(12px + var(--safe-top)); left: calc(12px + var(--safe-left)); z-index: 45;
+      display: flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px;
+      border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(10, 15, 34, 0.94);
+      color: #fff6de; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+    .reset-btn span { color: var(--gold); font-size: 22px; line-height: 1; }
+    .reset-btn b { display: none; font-weight: 600; }
+    @media (min-width: 390px) and (min-height: 461px) {
+      .reset-btn { width: 112px; }
+      .reset-btn b { display: inline; }
+      .counter-pill { left: calc(132px + var(--safe-left)); }
+    }
+    #resetModal { z-index: 60; }
+    #resetModal button { width: 100%; min-height: 48px; font-size: 15px; }
+    #resetModal .btn-primary { margin-bottom: 10px; }
 
     .top-actions {
       position: fixed;
@@ -278,7 +298,7 @@
       -webkit-backdrop-filter: blur(7px);
       display: none;
       place-items: center;
-      padding: 16px;
+      padding: calc(64px + var(--safe-top)) 16px 16px;   /* arriba queda libre el botón Reiniciar */
     }
 
     .modal-backdrop.open { display: grid; }
@@ -289,7 +309,7 @@
       border: 1px solid rgba(245, 208, 118, 0.48);
       background: linear-gradient(165deg, rgba(16, 22, 48, 0.97), rgba(10, 12, 28, 0.98));
       padding: 22px 18px;
-      max-height: calc(100dvh - 32px);
+      max-height: calc(100dvh - 80px - var(--safe-top));
       overflow-y: auto;
       color: #f8f3e6;
     }
@@ -414,7 +434,21 @@
     .stage:not(:disabled):active { transform: scale(0.98); }
     #closeHelpBtn { width: 100%; font-size: 15px; }
 
+    @media (orientation: portrait) and (max-height: 640px) {
+      .modal-card { padding: 14px 16px; }
+      .stage { padding: 6px 12px; }
+      .stage img { width: 56px; height: 56px; }
+      .name-input { margin-top: 4px; padding: 6px 12px; }
+      .card-preview { width: 132px; margin: 4px auto 6px; }
+      .guide-photo { width: 64px; height: 64px; }
+      .guide-head { margin-bottom: 8px; }
+      .steps { margin-bottom: 10px; }
+      .steps li { padding: 5px 10px; font-size: 14px; }
+    }
+
     @media (orientation: landscape) and (max-height: 460px) {
+      .modal-backdrop { padding: 16px max(16px, calc(50vw - 280px)) 16px max(calc(68px + var(--safe-left)), calc(50vw - 280px)); }
+      .modal-card { max-height: calc(100dvh - 32px); }
       .guide-photo { width: 64px; height: 64px; }
       .guide-head { margin-bottom: 8px; }
       .steps { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
@@ -423,7 +457,7 @@
       .name-field { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
       .name-field span { flex: none; }
       .name-input { width: 220px; margin-top: 0; padding: 4px 12px; }
-      .history-list { max-height: 110px; }
+      #historyList { max-height: 110px; }
       .btn-whatsapp { min-height: 44px; margin-bottom: 6px; }
       .final-grid { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
       .card-preview { width: 176px; margin: 0; }
@@ -454,9 +488,11 @@
   <div class="vignette-top"></div>
   <div class="vignette-bottom"></div>
 
+  <button class="reset-btn" type="button" id="resetBtn" title="Reiniciar" aria-label="Reiniciar"><span aria-hidden="true">↺</span><b>Reiniciar</b></button>
+
   <div class="counter-pill" id="counterPill" >
     <span id="counterIcon">✦</span>
-    <span class="value" id="counterText">0/6</span>
+    <span class="value" id="counterText">0/3</span>
   </div>
 
   <div class="top-actions">
@@ -490,7 +526,7 @@
   </div>
 
   <div class="bottom-dock">
-    <button class="magic-btn" id="openComposeBtn">✦ Soltar un globo (0/6) ✦</button>
+    <button class="magic-btn" id="openComposeBtn">✦ Soltar un globo (0/3) ✦</button>
   </div>
 
   <div class="game-hud" id="gameHud">Mueve el globo con el dedo y esquiva brujas y dragones</div>
@@ -524,7 +560,7 @@
       </div>
       <ol class="steps">
         <li><span class="pic" aria-hidden="true">👆</span><span><b>Elige con qué empezar.</b> Tú decides el orden de la magia.</span></li>
-        <li><span class="pic"><img src="globo.png" alt="" /></span><span>Suelta <b>6 cosas malas</b>: mueve el globo y esquiva dragones.</span></li>
+        <li><span class="pic"><img src="globo.png" alt="" /></span><span>Suelta <b>3 cosas malas</b>: mueve el globo y esquiva dragones.</span></li>
         <li><span class="pic"><img class="jar-pic" src="frasco.png" alt="" /></span><span>Junta luciérnagas y guarda <b>3 recuerdos bonitos</b>.</span></li>
         <li><span class="pic"><img src="varita.png" alt="" /></span><span>Pide <b>3 deseos</b> dibujando con tu varita mágica.</span></li>
       </ol>
@@ -541,7 +577,7 @@
       <div class="stages">
         <button class="stage" type="button" data-stage="lantern">
           <img src="globo.png" alt="" />
-          <span><b>Soltar lo malo</b><small>6 globos de papel</small></span>
+          <span><b>Soltar lo malo</b><small>3 globos de papel</small></span>
         </button>
         <button class="stage" type="button" data-stage="memory">
           <img class="jar-pic" src="frasco.png" alt="" />
@@ -580,11 +616,19 @@
       <div class="history-list" id="historyList"></div>
       <a class="btn-whatsapp" data-share target="_blank" rel="noopener">💬 Compartir por WhatsApp</a>
       <div class="modal-actions">
-        <button class="btn-ghost" type="button" id="resetBtn">Reiniciar</button>
         <div class="modal-actions-right">
           <button class="btn-primary" type="button" id="closeHistoryBtn">Cerrar</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc">
+      <h2 id="resetTitle">¿Empezar de nuevo?</h2>
+      <p class="desc" id="resetDesc">Se borrarán tu nombre, tus estrellas, tus recuerdos y tus deseos.</p>
+      <button class="btn-primary" type="button" id="keepPlayingBtn">Seguir jugando</button>
+      <button class="btn-ghost" type="button" id="confirmResetBtn">Sí, empezar de nuevo</button>
     </div>
   </div>
 
@@ -624,7 +668,9 @@
       const countdownSub = document.getElementById('countdownSub');
 
       let W = 0, H = 0, DPR = 1, horizonY = 0, goalY = 0;
-      const MAX_LANTERNS = 6;
+      const MAX_LANTERNS = 3;
+      // Constelación: un lugar por globo, de 0 a 1 en su franja del cielo (juego y postal).
+      const CONSTELLATION = [[0.2, 0.75], [0.5, 0.1], [0.8, 0.75]];
       const CLIMB_SECONDS = 9;      // tiempo de subida sin choques
       const HIT_SETBACK = 0.08;     // parte de la pantalla que baja al chocar
       const SHIELD_SECONDS = 2;
@@ -833,15 +879,14 @@
         return Math.max(54, Math.min(84, Math.min(W, H) * 0.145));
       }
 
-      // Seis lugares fijos justo debajo del reloj, para que nunca queden tapados.
+      // Lugares fijos justo debajo del reloj, para que nunca queden tapados.
       function layoutStars() {
         const clock = document.querySelector('.clock-wrap');
         const top = clock.offsetTop + clock.offsetHeight + 24;
         const dockTop = H - 78;
         const roomy = dockTop - top >= 180;   // en horizontal, recuerdos y deseos comparten fila
         const band = Math.max(40, Math.min(H * 0.18, roomy ? dockTop - top - 150 : H - 110 - top));
-        const shape = [[0.12, 0.35], [0.28, 0.95], [0.43, 0.15], [0.58, 0.8], [0.74, 0.05], [0.88, 0.6]];
-        starSlots = shape.map(([x, y], i) => ({ x: W * x, y: top + band * y, phase: i * 1.1 }));
+        starSlots = CONSTELLATION.map(([x, y], i) => ({ x: W * x, y: top + band * y, phase: i * 1.1 }));
         const wishY = Math.min(top + band + Math.max(30, H * 0.07), dockTop - 58);
         const memoryY = roomy ? Math.max(wishY + 80, Math.min(H * 0.72, dockTop - 46)) : wishY;
         const labelW = W * (roomy ? 0.31 : 0.155);
@@ -858,9 +903,7 @@
       }
 
       function getDifficultyFactor() {
-        if (released.length < 2) return 0.75;
-        if (released.length < 4) return 0.9;
-        return 1.05;
+        return [0.75, 0.9][released.length] ?? 1.05;   // cada globo es un poco más difícil
       }
 
       function spawnWitch(idx, randomX = false) {
@@ -1548,7 +1591,7 @@
 
       let last = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
+        const dt = resetModal.classList.contains('open') ? 0 : Math.min(0.05, (now - last) / 1000);   // en pausa mientras pregunta
         last = now;
         time += dt;
 
@@ -1779,7 +1822,7 @@
         c.shadowBlur = 0;
 
         // constelación
-        const pts = [[0.13, 0.35], [0.28, 0.95], [0.43, 0.15], [0.58, 0.8], [0.74, 0.05], [0.88, 0.6]].map(([x, y]) => [w * x, 262 + y * 150]);
+        const pts = CONSTELLATION.map(([x, y]) => [w * x, 262 + y * 150]);
         c.strokeStyle = 'rgba(245, 208, 118, 0.75)'; c.lineWidth = 4;
         c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
         for (const [x, y] of pts) {
@@ -1794,7 +1837,7 @@
           c.closePath(); c.fill();
         }
         c.font = '600 32px Inter, system-ui, sans-serif';
-        const freed = 'Solté 6 cosas malas y se volvieron estrellas';
+        const freed = 'Solté 3 cosas malas y se volvieron estrellas';
         const fw = c.measureText(freed).width + 64;
         c.fillStyle = 'rgba(8, 13, 30, 0.82)'; c.beginPath(); c.roundRect((w - fw) / 2, 470, fw, 62, 31); c.fill();
         c.fillStyle = '#fff0c4'; c.fillText(freed, w / 2, 502);
@@ -2053,7 +2096,14 @@
       closeHistoryBtn.addEventListener('click', () => historyModal.classList.remove('open'));
       historyModal.addEventListener('click', e => { if (e.target === historyModal) historyModal.classList.remove('open'); });
 
-      resetBtn.addEventListener('click', () => {
+      const resetModal = document.getElementById('resetModal');
+      const keepPlaying = () => resetModal.classList.remove('open');
+      resetBtn.addEventListener('click', () => resetModal.classList.add('open'));
+      document.getElementById('keepPlayingBtn').addEventListener('click', keepPlaying);
+      resetModal.addEventListener('click', e => { if (e.target === resetModal) keepPlaying(); });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        toastEl.classList.remove('show');
         released = [];
         wishes = [];
         memories = [];
@@ -2071,8 +2121,6 @@
         fireworksLeft = 0;
         saveState();
         updateCounters();
-        historyList.innerHTML = '<div class="empty-history">Aún no tienes estrellas.</div>';
-        historyModal.classList.remove('open');
         openMenu();
       });
 
