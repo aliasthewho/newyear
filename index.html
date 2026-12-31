@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Portal 1/1 · Reloj de Magos 2027</title>
+
+  <!-- Open Graph para compartir por WhatsApp / redes -->
+  <meta property="og:title" content="Portal 1/1 · Reloj de Magos 2027" />
+  <meta property="og:description" content="Suelta 6 cosas que no te llevas al 2027 y conviértelas en estrellas esquivando brujas y dragones." />
+  <meta property="og:image" content="fondo.jpg" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #f5d076;
+      --gold-deep: #c9973e;
+      --glass: rgba(8, 13, 30, 0.84);
+      --glass-border: rgba(245, 208, 118, 0.52);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #040712;
+      color: #f8f3e6;
+      font-family: 'Inter', system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .vignette-top,
+    .vignette-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .vignette-top {
+      top: 0;
+      height: 36vh;
+      background: linear-gradient(to bottom, rgba(3, 6, 16, 0.86) 0%, rgba(3, 6, 16, 0.42) 55%, rgba(3, 6, 16, 0) 100%);
+    }
+
+    .vignette-bottom {
+      bottom: 0;
+      height: 26vh;
+      background: linear-gradient(to top, rgba(3, 6, 16, 0.92) 0%, rgba(3, 6, 16, 0.46) 58%, rgba(3, 6, 16, 0) 100%);
+    }
+
+    .counter-pill {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 12px;
+      z-index: 22;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .counter-pill .value { color: #fff6de; }
+
+    .top-actions {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      right: 12px;
+      z-index: 22;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .clock-wrap {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      padding: 12px 18px 14px;
+      border-radius: 26px;
+      background: rgba(6, 10, 24, 0.74);
+      border: 1px solid rgba(245, 208, 118, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    body.playing .clock-wrap {
+      opacity: 0.2;
+      transform: translateX(-50%) scale(0.76);
+    }
+
+    .astrolabe {
+      width: clamp(96px, 25vw, 134px);
+      height: clamp(96px, 25vw, 134px);
+      filter: drop-shadow(0 0 20px rgba(245, 208, 118, 0.35));
+    }
+
+    .ring-slow { transform-origin: 100px 100px; animation: spinSlow 42s linear infinite; }
+    .ring-reverse { transform-origin: 100px 100px; animation: spinRev 28s linear infinite; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+
+    .portal-title {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.18em;
+      font-size: 11px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .countdown {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(16px, 4.8vw, 21px);
+      letter-spacing: 0.12em;
+      color: #fff8e6;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 1), 0 0 18px rgba(245, 208, 118, 0.4);
+      margin-top: 2px;
+    }
+
+    .countdown-sub {
+      font-size: 11px;
+      color: rgba(248, 243, 230, 0.92);
+      letter-spacing: 0.06em;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+      margin-top: 2px;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: calc(100% - 32px);
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    body.playing .bottom-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(18px);
+    }
+
+    .magic-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 118, 0.88);
+      background: linear-gradient(135deg, rgba(13, 20, 46, 0.95), rgba(32, 18, 52, 0.95));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff7df;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 24px rgba(245, 208, 118, 0.34);
+    }
+
+    .game-hud {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      max-width: calc(100% - 24px);
+      padding: 9px 16px;
+      border-radius: 16px;
+      background: rgba(6, 10, 24, 0.86);
+      border: 1px solid rgba(245, 208, 118, 0.48);
+      color: #fff5d6;
+      font-size: 12px;
+      line-height: 1.3;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    body.playing .game-hud { opacity: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(84px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) scale(0.95);
+      z-index: 50;
+      width: max-content;
+      max-width: calc(100% - 36px);
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: rgba(12, 18, 40, 0.95);
+      border: 1px solid rgba(245, 208, 118, 0.62);
+      color: #fff6de;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 6, 16, 0.76);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal-card {
+      width: min(420px, 100%);
+      border-radius: 20px;
+      border: 1px solid rgba(245, 208, 118, 0.48);
+      background: linear-gradient(165deg, rgba(16, 22, 48, 0.97), rgba(10, 12, 28, 0.98));
+      padding: 22px 18px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      color: #f8f3e6;
+    }
+
+    .modal-card h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p.desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      color: rgba(248, 243, 230, 0.85);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .intention-input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 208, 118, 0.4);
+      background: rgba(5, 8, 20, 0.76);
+      color: #fff6de;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      padding: 12px 14px;
+      outline: none;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; justify-content: center; }
+
+    .chip {
+      border: 1px solid rgba(245, 208, 118, 0.38);
+      background: rgba(245, 208, 118, 0.12);
+      color: #f3e4bb;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .modal-actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .modal-actions-right { display: flex; gap: 8px; margin-left: auto; }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: rgba(248, 243, 230, 0.88);
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(245, 208, 118, 0.85);
+      background: linear-gradient(135deg, #d7a645, #a97324);
+      color: #140d04;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .chip { min-height: 44px; min-width: 76px; font-size: 15px; }
+    .chip:disabled { opacity: 0.35; cursor: default; }
+    .form-error { color: #ffb4a2; font-size: 14px; text-align: center; margin-top: 8px; }
+    .form-error:empty { display: none; }
+
+    @media (orientation: landscape) and (max-height: 460px) {
+      .astrolabe { display: none; }
+      .clock-wrap { top: calc(12px + var(--safe-top)); padding: 6px 16px 8px; }
+      .modal-card { padding: 12px 16px; width: min(560px, 100%); }
+      .modal-card p.desc { margin-bottom: 8px; }
+      .intention-input { padding: 6px 14px; }
+      .chips { margin: 8px 0; }
+    }
+
+    .history-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+    .history-item { padding: 10px 13px; border-radius: 12px; background: rgba(245, 208, 118, 0.08); border: 1px solid rgba(245, 208, 118, 0.22); font-family: 'Cormorant Garamond', serif; font-size: 17px; display: flex; gap: 10px; }
+    .history-item span.num { color: var(--gold); font-family: 'Cinzel', serif; font-size: 13px; }
+    .empty-history { text-align: center; color: rgba(248, 243, 230, 0.65); font-style: italic; padding: 18px 0; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="vignette-top"></div>
+  <div class="vignette-bottom"></div>
+
+  <div class="counter-pill" id="counterPill" aria-label="Globos soltados">
+    <span>✦</span>
+    <span class="value" id="counterText">0/6</span>
+  </div>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="historyBtn" title="Globos soltados">📜</button>
+    <button class="icon-btn" id="soundBtn" title="Sonido ambiental">🔇</button>
+  </div>
+
+  <div class="clock-wrap">
+    <svg class="astrolabe" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="90" fill="rgba(7,11,24,0.45)" stroke="#f5d076" stroke-width="1.4" stroke-opacity="0.82" />
+      <g class="ring-slow">
+        <circle cx="100" cy="100" r="82" fill="none" stroke="#f5d076" stroke-width="0.9" stroke-dasharray="4 7" stroke-opacity="0.65" />
+        <circle cx="100" cy="18" r="3" fill="#ffe6a3" />
+      </g>
+      <g class="ring-reverse">
+        <circle cx="100" cy="100" r="64" fill="none" stroke="#f5d076" stroke-width="1.1" stroke-dasharray="14 8" stroke-opacity="0.58" />
+      </g>
+      <text x="100" y="34" text-anchor="middle" fill="#f5d076" font-family="Cinzel, serif" font-size="11">XII</text>
+      <text x="169" y="104" text-anchor="middle" fill="#f5d076" font-family="Cinzel, serif" font-size="11">III</text>
+      <text x="100" y="175" text-anchor="middle" fill="#f5d076" font-family="Cinzel, serif" font-size="11">VI</text>
+      <text x="31" y="104" text-anchor="middle" fill="#f5d076" font-family="Cinzel, serif" font-size="11">IX</text>
+      <line id="handHour" x1="100" y1="100" x2="100" y2="62" stroke="#ffe49e" stroke-width="3" stroke-linecap="round" />
+      <line id="handMin" x1="100" y1="100" x2="100" y2="46" stroke="#f5d076" stroke-width="2" stroke-linecap="round" />
+      <line id="handSec" x1="100" y1="100" x2="100" y2="38" stroke="#9be7ff" stroke-width="1.2" stroke-linecap="round" />
+      <circle cx="100" cy="100" r="4.5" fill="#ffe6a3" />
+    </svg>
+    <div class="portal-title">Portal 1/1 · 2027</div>
+    <div class="countdown" id="countdown">--:--:--</div>
+    <div class="countdown-sub" id="countdownSub">Soltando el 2026</div>
+  </div>
+
+  <div class="bottom-dock">
+    <button class="magic-btn" id="openComposeBtn">✦ Soltar un globo (0/6) ✦</button>
+  </div>
+
+  <div class="game-hud">Mueve el globo con el dedo y esquiva brujas y dragones</div>
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-backdrop" id="composeModal">
+    <div class="modal-card">
+      <h2>¿Qué no te llevas al 2027?</h2>
+      <p class="desc">Toca una palabra o escribe la tuya. ¡Se convertirá en estrella!</p>
+      <input id="intentionInput" class="intention-input" type="text" maxlength="18" autocomplete="off" enterkeyhint="go" aria-label="Lo que quieres soltar" placeholder="Ej: Mis miedos" />
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="chips">
+        <button class="chip" type="button" data-text="Miedo">Miedo</button>
+        <button class="chip" type="button" data-text="Peleas">Peleas</button>
+        <button class="chip" type="button" data-text="Pereza">Pereza</button>
+        <button class="chip" type="button" data-text="Enojo">Enojo</button>
+        <button class="chip" type="button" data-text="Tristeza">Tristeza</button>
+        <button class="chip" type="button" data-text="Celos">Celos</button>
+        <button class="chip" type="button" data-text="Quejas">Quejas</button>
+        <button class="chip" type="button" data-text="Gritos">Gritos</button>
+      </div>
+      <div class="modal-actions">
+        <div class="modal-actions-right">
+          <button class="btn-ghost" type="button" id="cancelComposeBtn">Cancelar</button>
+          <button class="btn-primary" type="button" id="launchBtn">Encender y soltar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-card">
+      <h2>Estrellas del 2026</h2>
+      <p class="desc">Lo que ya soltaste hacia el Portal 1/1 · 2027</p>
+      <div class="history-list" id="historyList"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" type="button" id="resetBtn">Reiniciar</button>
+        <div class="modal-actions-right">
+          <button class="btn-primary" type="button" id="closeHistoryBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'portal_1_1_2027_state_v2';
+      const MAX_WORD_LEN = 18;
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+
+      const bgImg = new Image(); bgImg.src = 'fondo.jpg';
+      const lanternImg = new Image(); lanternImg.src = 'globo.png';
+      const witchImg = new Image(); witchImg.src = 'bruja.png';
+      const dragonImg = new Image(); dragonImg.src = 'dragon.png';
+
+      const counterText = document.getElementById('counterText');
+      const openComposeBtn = document.getElementById('openComposeBtn');
+      const composeModal = document.getElementById('composeModal');
+      const cancelComposeBtn = document.getElementById('cancelComposeBtn');
+      const launchBtn = document.getElementById('launchBtn');
+      const intentionInput = document.getElementById('intentionInput');
+      const formError = document.getElementById('formError');
+      const historyBtn = document.getElementById('historyBtn');
+      const historyModal = document.getElementById('historyModal');
+      const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const historyList = document.getElementById('historyList');
+      const soundBtn = document.getElementById('soundBtn');
+      const toastEl = document.getElementById('toast');
+      const handHour = document.getElementById('handHour');
+      const handMin = document.getElementById('handMin');
+      const handSec = document.getElementById('handSec');
+      const countdownEl = document.getElementById('countdown');
+      const countdownSub = document.getElementById('countdownSub');
+
+      let W = 0, H = 0, DPR = 1, horizonY = 0, goalY = 0;
+      const MAX_LANTERNS = 6;
+      const CLIMB_SECONDS = 9;      // tiempo de subida sin choques
+      const HIT_SETBACK = 0.08;     // parte de la pantalla que baja al chocar
+      const SHIELD_SECONDS = 2;
+      let released = [];
+      let starSlots = [];
+      let flyingStar = null;
+      let bgStars = [];
+      let witches = [];
+      let dragons = [];
+      let sparks = [];
+      let activeLantern = null;
+      let targetX = 0, targetY = 0;
+      let keys = { left: false, right: false, up: false, down: false };
+      let pointerActive = false;
+      let mouseSteer = false;
+      let toastTimer = null;
+      let time = 0;
+
+      let visitor = null;
+      let visitorTimer = 2.5;
+      let rockets = [];
+      let fireworksLeft = 0;
+      let nextRocket = 0;
+      const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.released)) released = parsed.released.filter(it => it && typeof it.text === 'string').slice(0, MAX_LANTERNS);
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ released }));
+        } catch (_) {}
+      }
+
+      let audioCtx = null, soundOn = false, windGain = null;
+      function ensureAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.14;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.value = 320;
+        windGain = audioCtx.createGain(); windGain.gain.value = 0;
+        src.connect(filter); filter.connect(windGain); windGain.connect(audioCtx.destination);
+        src.start();
+      }
+      function playChime(freq = 587.33, dur = 0.7, vol = 0.08) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur + 0.05);
+      }
+      soundBtn.addEventListener('click', () => {
+        ensureAudio();
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+        if (windGain) windGain.gain.setTargetAtTime(soundOn ? 0.2 : 0, audioCtx.currentTime, 0.25);
+        if (soundOn) playChime(659.25, 0.5, 0.06);
+      });
+
+      function showToast(msg, ms = 1800) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      function updateCounters() {
+        const label = `${released.length}/${MAX_LANTERNS}`;
+        counterText.textContent = label;
+        openComposeBtn.textContent = released.length >= MAX_LANTERNS
+          ? '✦ ¡Constelación completa! ✦'
+          : `✦ Soltar un globo (${label}) ✦`;
+      }
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        const oldW = W, oldH = H;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        horizonY = H * 0.74;
+        goalY = H * 0.16;
+        if (oldW && oldH) {
+          const kx = W / oldW, ky = H / oldH;
+          for (const e of [...witches, ...dragons]) { e.x *= kx; e.baseY *= ky; }
+          targetX *= kx; targetY *= ky;
+          if (activeLantern) {
+            activeLantern.x *= kx; activeLantern.y *= ky; activeLantern.baseY *= ky;
+            activeLantern.size = lanternSize();
+          }
+        }
+        layoutStars();
+        bgStars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * (H * 0.55),
+          r: Math.random() * 1.4 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 1.5 + 0.7
+        }));
+        const small = H < 460;
+        const nWitches = small ? 2 : 3, nDragons = small ? 1 : 2;
+        witches.length = Math.min(witches.length, nWitches);
+        dragons.length = Math.min(dragons.length, nDragons);
+        for (let i = witches.length; i < nWitches; i++) spawnWitch(i, true);
+        for (let i = dragons.length; i < nDragons; i++) spawnDragon(i, true);
+      }
+
+      function lanternSize() {
+        return Math.max(54, Math.min(84, Math.min(W, H) * 0.145));
+      }
+
+      // Seis lugares fijos justo debajo del reloj, para que nunca queden tapados.
+      function layoutStars() {
+        const clock = document.querySelector('.clock-wrap');
+        const top = clock.offsetTop + clock.offsetHeight + 24;
+        const band = Math.max(40, Math.min(H * 0.18, H - 110 - top));
+        const shape = [[0.12, 0.35], [0.28, 0.95], [0.43, 0.15], [0.58, 0.8], [0.74, 0.05], [0.88, 0.6]];
+        starSlots = shape.map(([x, y], i) => ({ x: W * x, y: top + band * y, phase: i * 1.1 }));
+      }
+
+      function getDifficultyFactor() {
+        if (released.length < 2) return 0.75;
+        if (released.length < 4) return 0.9;
+        return 1.05;
+      }
+
+      function spawnWitch(idx, randomX = false) {
+        const base = Math.min(W, H);
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const laneY = H * (0.24 + idx * 0.14 + Math.random() * 0.03);
+        witches[idx] = {
+          x: randomX ? Math.random() * W : (dir === 1 ? -110 : W + 110),
+          y: laneY,
+          baseY: laneY,
+          dir,
+          speed: (86 + Math.random() * 62) * dir,
+          size: Math.max(52, Math.min(96, base * 0.17)),
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function spawnDragon(idx, randomX = false) {
+        const base = Math.min(W, H);
+        const dir = idx % 2 === 0 ? -1 : 1;
+        const laneY = H * (0.30 + idx * 0.20 + Math.random() * 0.04);
+        dragons[idx] = {
+          x: randomX ? Math.random() * W : (dir === 1 ? -150 : W + 150),
+          y: laneY,
+          baseY: laneY,
+          dir,
+          speed: (64 + Math.random() * 44) * dir,
+          size: Math.max(78, Math.min(148, base * 0.25)),
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function burstSparks(x, y, count = 24, color = '#ffd97d') {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * 145;
+          sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20, life: 0.55 + Math.random() * 0.45, maxLife: 1.0, r: 1.6 + Math.random() * 2.4, color });
+        }
+      }
+
+      function startFireworks() {
+        fireworksLeft = calmMotion ? 6 : 28;
+        nextRocket = 0;
+      }
+
+      function drawFireworks(dt) {
+        const colors = ['#ffd97d', '#ff8fa3', '#9be7ff', '#b9f6a5', '#d7b3ff'];
+        if (fireworksLeft > 0) {
+          nextRocket -= dt;
+          if (nextRocket <= 0) {
+            fireworksLeft--;
+            nextRocket = calmMotion ? 1.2 : 0.2 + Math.random() * 0.25;
+            rockets.push({
+              x: W * (0.12 + Math.random() * 0.76), y: H, topY: H * (0.15 + Math.random() * 0.4),
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+        }
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const k = rockets[i];
+          k.y -= H * 0.85 * dt;
+          ctx.fillStyle = k.color;
+          ctx.beginPath(); ctx.arc(k.x, k.y, 2.6, 0, Math.PI * 2); ctx.fill();
+          if (k.y <= k.topY) {
+            const power = Math.min(W, H) * (0.3 + Math.random() * 0.2);
+            for (let n = 0; n < 60; n++) {
+              const a = Math.PI * 2 * n / 60, v = power * (n % 3 === 0 ? 0.5 : 0.85 + Math.random() * 0.15);
+              const life = 1.1 + Math.random() * 0.5;
+              sparks.push({ x: k.x, y: k.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 25, life, maxLife: 1.1, r: 2 + Math.random() * 1.8, color: k.color });
+            }
+            playChime(440 + Math.random() * 520, 0.6, 0.06);
+            rockets.splice(i, 1);
+          }
+        }
+      }
+
+      const targetDate = new Date('2027-01-01T00:00:00');
+      function updateClock() {
+        const now = new Date();
+        const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+        const min = now.getMinutes() + sec / 60;
+        const hr = (now.getHours() % 12) + min / 60;
+        handHour.setAttribute('transform', `rotate(${hr * 30} 100 100)`);
+        handMin.setAttribute('transform', `rotate(${min * 6} 100 100)`);
+        handSec.setAttribute('transform', `rotate(${sec * 6} 100 100)`);
+        const diff = targetDate - now;
+        if (diff <= 0) {
+          countdownEl.textContent = '00:00:00';
+          countdownSub.textContent = 'Portal 1/1 abierto · Feliz 2027';
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const d = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = n => String(n).padStart(2, '0');
+        countdownEl.textContent = d > 0 ? `${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+      }
+      setInterval(updateClock, 250);
+      updateClock();
+
+      function drawBackgroundCover() {
+        if (bgImg.complete && bgImg.naturalWidth) {
+          const imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+          const winRatio = W / H;
+          let dw, dh, dx, dy;
+          if (winRatio > imgRatio) {
+            dw = W; dh = W / imgRatio; dx = 0; dy = (H - dh) * 0.5;
+          } else {
+            dh = H; dw = H * imgRatio; dx = (W - dw) * 0.5; dy = 0;
+          }
+          ctx.drawImage(bgImg, dx, dy, dw, dh);
+        } else {
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, '#040714'); g.addColorStop(1, '#0e1938');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        }
+        for (const s of bgStars) {
+          ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(time * s.speed + s.phase));
+          ctx.fillStyle = '#fff6dc';
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        const shown = released.length - (flyingStar ? 1 : 0);
+        if (shown >= MAX_LANTERNS) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 208, 118, 0.6)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          starSlots.forEach((st, idx) => idx === 0 ? ctx.moveTo(st.x, st.y) : ctx.lineTo(st.x, st.y));
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (let i = 0; i < shown; i++) drawStar(starSlots[i].x, starSlots[i].y, starSlots[i].phase);
+      }
+
+      function drawStar(x, y, phase) {
+        const glow = 0.7 + 0.3 * Math.sin(time * 2.4 + phase);
+        ctx.fillStyle = `rgba(255, 224, 130, ${0.3 * glow})`;
+        ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff4c2';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 3.6 : 8.5;
+          ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+
+      // La estrella nueva viaja desde el globo hasta su lugar en la constelación.
+      function drawFlyingStar(dt) {
+        if (!flyingStar) return;
+        flyingStar.t = Math.min(1, flyingStar.t + dt / 0.9);
+        const slot = starSlots[released.length - 1];
+        const e = 1 - Math.pow(1 - flyingStar.t, 3);
+        drawStar(flyingStar.x + (slot.x - flyingStar.x) * e, flyingStar.y + (slot.y - flyingStar.y) * e, 0);
+        if (flyingStar.t < 1) return;
+        flyingStar = null;
+        burstSparks(slot.x, slot.y, 18, '#fff2a8');
+        if (released.length >= MAX_LANTERNS) {
+          showToast('✦ ¡Lo lograste! ¡Feliz 2027! ✦', 4000);
+          startFireworks();
+        } else {
+          showToast(`✦ Estrella ${released.length} de ${MAX_LANTERNS} ✦`, 1800);
+        }
+      }
+
+      function drawWitches(dt) {
+        const factor = getDifficultyFactor() * (activeLantern ? 1.08 : 1);
+        for (let i = 0; i < witches.length; i++) {
+          const w = witches[i];
+          w.x += w.speed * factor * dt;
+          w.y = w.baseY + Math.sin(time * 2.4 + w.phase) * 12;
+          if ((w.dir === 1 && w.x > W + 120) || (w.dir === -1 && w.x < -120)) {
+            spawnWitch(i, false);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(w.x, w.y);
+          ctx.scale(w.dir, 1);
+          if (witchImg.complete && witchImg.naturalWidth) {
+            ctx.drawImage(witchImg, -w.size / 2, -w.size / 2, w.size, w.size);
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawDragons(dt) {
+        const factor = getDifficultyFactor() * (activeLantern ? 1.08 : 1);
+        for (let i = 0; i < dragons.length; i++) {
+          const d = dragons[i];
+          d.x += d.speed * factor * dt;
+          d.y = d.baseY + Math.sin(time * 1.8 + d.phase) * 18;
+          if ((d.dir === 1 && d.x > W + 160) || (d.dir === -1 && d.x < -160)) {
+            spawnDragon(i, false);
+            continue;
+          }
+          if (Math.random() < 0.28) {
+            sparks.push({
+              x: d.x + d.dir * d.size * 0.36,
+              y: d.y + 4,
+              vx: d.dir * (25 + Math.random() * 35),
+              vy: (Math.random() - 0.5) * 24,
+              life: 0.42,
+              maxLife: 0.42,
+              r: 1.8 + Math.random() * 2,
+              color: Math.random() < 0.5 ? '#ff9d3b' : '#ffe27a'
+            });
+          }
+          ctx.save();
+          ctx.translate(d.x, d.y);
+          ctx.scale(d.dir, 1);
+          if (dragonImg.complete && dragonImg.naturalWidth) {
+            ctx.drawImage(dragonImg, -d.size / 2, -d.size / 2, d.size, d.size);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Entre globo y globo, una bruja cruza la pantalla y saluda.
+      function drawFriendlyWitch(dt) {
+        if (activeLantern || flyingStar || fireworksLeft > 0 || document.querySelector('.modal-backdrop.open')) { visitor = null; return; }
+        if (!visitor) {
+          visitorTimer -= dt;
+          if (visitorTimer > 0) return;
+          visitor = { p: 0, dir: Math.random() < 0.5 ? 1 : -1 };
+          visitorTimer = 6 + Math.random() * 4;
+        }
+        visitor.p += dt / 5.5;
+        if (visitor.p >= 1) { visitor = null; return; }
+        const size = Math.max(90, Math.min(170, Math.min(W, H) * 0.36));
+        const along = visitor.dir === 1 ? visitor.p : 1 - visitor.p;
+        const x = -size + along * (W + size * 2);
+        const y = H * 0.62 - Math.sin(visitor.p * Math.PI) * H * 0.05;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(visitor.dir, 1);
+        ctx.rotate(Math.sin(time * 3) * 0.07);
+        if (witchImg.complete && witchImg.naturalWidth) ctx.drawImage(witchImg, -size / 2, -size / 2, size, size);
+        ctx.restore();
+
+        if (visitor.p > 0.25 && visitor.p < 0.75) {
+          const msg = released.length >= MAX_LANTERNS ? '¡Feliz 2027!' : '¡Hola! 👋';
+          ctx.save();
+          ctx.font = '600 16px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const bw = ctx.measureText(msg).width + 24;
+          const bx = Math.max(bw / 2 + 8, Math.min(W - bw / 2 - 8, x));
+          const by = y - size * 0.5;
+          ctx.fillStyle = 'rgba(255, 246, 222, 0.95)';
+          ctx.beginPath(); ctx.roundRect(bx - bw / 2, by - 16, bw, 32, 16); ctx.fill();
+          ctx.fillStyle = '#2a1a3e';
+          ctx.fillText(msg, bx, by + 1);
+          ctx.restore();
+        }
+      }
+
+      function drawLantern(l) {
+        const blink = l.invuln > 0 ? (0.45 + 0.55 * Math.abs(Math.sin(time * 18))) : 1;
+        ctx.save();
+        ctx.globalAlpha = blink;
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.tilt);
+        const s = l.size;
+        const glow = ctx.createRadialGradient(0, 0, s * 0.12, 0, 0, s * 0.9);
+        glow.addColorStop(0, l.invuln > 0 ? 'rgba(168, 244, 255, 0.55)' : 'rgba(255, 210, 105, 0.48)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.9, 0, Math.PI * 2); ctx.fill();
+        if (lanternImg.complete && lanternImg.naturalWidth) {
+          ctx.drawImage(lanternImg, -s / 2, -s / 2, s, s);
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = 'italic 600 15px "Cormorant Garamond", serif';
+        const label = l.text;
+        const tw = Math.min(W - 32, ctx.measureText(label).width + 22);
+        const lx = Math.max(16 + tw / 2, Math.min(W - 16 - tw / 2, l.x));
+        const ly = l.y + s * 0.58;
+        ctx.fillStyle = 'rgba(8, 13, 30, 0.80)';
+        ctx.strokeStyle = 'rgba(245, 208, 118, 0.48)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lx - tw / 2, ly - 11, tw, 22, 11);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff5d6';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lx, ly + 0.5);
+        ctx.restore();
+      }
+
+      function drawSparks(dt) {
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.life -= dt;
+          if (p.life <= 0) { sparks.splice(i, 1); continue; }
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt;
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        time += dt;
+
+        ctx.save();
+
+        ctx.clearRect(-20, -20, W + 40, H + 40);
+        drawBackgroundCover();
+        drawDragons(dt);
+        drawWitches(dt);
+        drawFriendlyWitch(dt);
+        drawFlyingStar(dt);
+        drawFireworks(dt);
+
+        if (activeLantern) {
+          if (activeLantern.invuln > 0) activeLantern.invuln = Math.max(0, activeLantern.invuln - dt);
+
+          const keySpeed = 340;
+          if (keys.left) targetX -= keySpeed * dt;
+          if (keys.right) targetX += keySpeed * dt;
+          if (keys.up) targetY -= keySpeed * dt;
+          if (keys.down) targetY += keySpeed * dt;
+
+          // La altura base sube sola; el jugador solo se aparta un poco de ella.
+          const l = activeLantern;
+          l.baseY -= (horizonY - goalY) / CLIMB_SECONDS * dt;
+          const reach = Math.min(110, H * 0.13);
+          if (!pointerActive && !mouseSteer && !keys.up && !keys.down) targetY += (l.baseY - targetY) * Math.min(1, dt * 4);
+          targetX = Math.max(32, Math.min(W - 32, targetX));
+          targetY = Math.max(l.baseY - reach, Math.min(l.baseY + reach, targetY));
+          targetY = Math.max(36, Math.min(H - 64, targetY));
+
+          const prevX = activeLantern.x;
+          activeLantern.x += (targetX - activeLantern.x) * Math.min(1, dt * 7);
+          activeLantern.y += (targetY - activeLantern.y) * Math.min(1, dt * 7);
+          activeLantern.tilt = Math.max(-0.22, Math.min(0.22, (activeLantern.x - prevX) * 0.03));
+
+          drawLantern(activeLantern);
+
+          if (activeLantern.invuln <= 0) {
+            let hit = false;
+            for (const w of witches) {
+              if (Math.hypot(w.x - activeLantern.x, w.y - activeLantern.y) < activeLantern.size * 0.36 + w.size * 0.22) {
+                hit = '¡Uy, una bruja!'; break;
+              }
+            }
+            if (!hit) {
+              for (const d of dragons) {
+                if (Math.hypot(d.x - activeLantern.x, d.y - activeLantern.y) < activeLantern.size * 0.34 + d.size * 0.22) {
+                  hit = '¡Uy, un dragón!'; break;
+                }
+              }
+            }
+            if (hit) {
+              burstSparks(activeLantern.x, activeLantern.y, 26, '#ffd97d');
+              playChime(293.66, 0.45, 0.09);
+              navigator.vibrate?.(55);
+              showToast(`${hit} ¡Sigue subiendo!`, 1300);
+              l.baseY = Math.min(horizonY, l.baseY + H * HIT_SETBACK);
+              l.invuln = SHIELD_SECONDS;
+            }
+          }
+
+          if (l.baseY <= goalY) {
+            burstSparks(l.x, l.y, 32, '#fff2a8');
+            playChime(880, 0.9, 0.09);
+            navigator.vibrate?.([25, 40, 25]);
+            released.push({ text: l.text });
+            flyingStar = { x: l.x, y: l.y, t: 0 };
+            saveState();
+            activeLantern = null;
+            pointerActive = false;
+            document.body.classList.remove('playing');
+            updateCounters();
+          }
+        }
+
+        drawSparks(dt);
+        ctx.restore();
+        requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        if (!activeLantern) return;
+        pointerActive = true;
+        mouseSteer = e.pointerType === 'mouse';
+        targetX = e.clientX;
+        targetY = e.clientY - (e.pointerType === 'touch' ? 28 : 0);
+      });
+      window.addEventListener('pointermove', e => {
+        if (!activeLantern) return;
+        if (pointerActive || e.pointerType === 'mouse') {
+          mouseSteer = e.pointerType === 'mouse';
+          targetX = e.clientX;
+          targetY = e.clientY - (e.pointerType === 'touch' ? 28 : 0);
+        }
+      });
+      window.addEventListener('pointerup', () => { pointerActive = false; });
+      window.addEventListener('pointercancel', () => { pointerActive = false; });
+
+      window.addEventListener('blur', () => { keys = { left: false, right: false, up: false, down: false }; });
+      window.addEventListener('keydown', e => {
+        if (!activeLantern) return;
+        if (e.key.startsWith('Arrow')) { e.preventDefault(); mouseSteer = false; }
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+      });
+      window.addEventListener('keyup', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+      });
+
+      intentionInput.addEventListener('input', () => {
+        formError.textContent = '';
+      });
+      intentionInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); launch(intentionInput.value); }
+      });
+
+      function normalizeWord(word) {
+        return word
+          .trim()
+          .replace(/\s+/g, ' ')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+      }
+
+      function validateText(text) {
+        if (!text) return 'Toca una palabra o escribe la tuya';
+        if (text.length > MAX_WORD_LEN) return `Máximo ${MAX_WORD_LEN} letras`;
+
+        const norm = normalizeWord(text);
+        const alreadyReleased = released.some(item => normalizeWord(item.text) === norm);
+        const alreadyFlying = activeLantern && normalizeWord(activeLantern.text) === norm;
+        if (alreadyReleased || alreadyFlying) return 'Esa ya la soltaste, elige otra';
+        return null;
+      }
+
+      openComposeBtn.addEventListener('click', () => {
+        if (released.length >= MAX_LANTERNS) {
+          historyBtn.click();
+          return;
+        }
+        if (activeLantern || flyingStar) return;
+        formError.textContent = '';
+        document.querySelectorAll('.chip').forEach(c => {
+          c.disabled = released.some(it => normalizeWord(it.text) === normalizeWord(c.dataset.text));
+        });
+        composeModal.classList.add('open');
+      });
+      cancelComposeBtn.addEventListener('click', () => composeModal.classList.remove('open'));
+      composeModal.addEventListener('click', e => { if (e.target === composeModal) composeModal.classList.remove('open'); });
+      document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => launch(chip.dataset.text)));
+      launchBtn.addEventListener('click', () => launch(intentionInput.value));
+
+      function launch(raw) {
+        if (activeLantern) return;
+        const text = raw.trim().replace(/\s+/g, ' ');
+        const error = validateText(text);
+        if (error) { formError.textContent = error; return; }
+        composeModal.classList.remove('open');
+        intentionInput.value = '';
+        intentionInput.blur();
+        activeLantern = { text, x: W * 0.5, y: horizonY, baseY: horizonY, size: lanternSize(), tilt: 0, invuln: 1.2 };
+        targetX = activeLantern.x;
+        targetY = activeLantern.y;
+        pointerActive = false;
+        mouseSteer = false;
+        toastEl.classList.remove('show');
+        document.body.classList.add('playing');
+        playChime(523.25, 0.7, 0.08);
+      }
+
+      historyBtn.addEventListener('click', () => {
+        historyList.innerHTML = released.length
+          ? released.map((it, i) => `<div class="history-item"><span class="num">${i + 1}.</span><span>${it.text.replace(/</g, '&lt;')}</span></div>`).join('')
+          : '<div class="empty-history">Aún no has soltado ningún globo.</div>';
+        historyModal.classList.add('open');
+      });
+      closeHistoryBtn.addEventListener('click', () => historyModal.classList.remove('open'));
+      historyModal.addEventListener('click', e => { if (e.target === historyModal) historyModal.classList.remove('open'); });
+
+      resetBtn.addEventListener('click', () => {
+        released = [];
+        flyingStar = null;
+        rockets = [];
+        fireworksLeft = 0;
+        saveState();
+        updateCounters();
+        historyList.innerHTML = '<div class="empty-history">Aún no has soltado ningún globo.</div>';
+        showToast('Historial reiniciado', 1400);
+      });
+
+      loadState();
+      window.addEventListener('resize', resize);
+      resize();
+      document.fonts?.ready.then(layoutStars);
+      updateCounters();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
