@@ -363,7 +363,21 @@
     .form-error { color: #ffb4a2; font-size: 14px; text-align: center; margin-top: 8px; }
     .form-error:empty { display: none; }
 
+    .guide-head { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
+    .guide-photo { width: 104px; height: 104px; flex: none; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(245, 208, 118, 0.45); }
+    .guide-head h2 { margin-bottom: 4px; }
+    .guide-head p { font-family: 'Cormorant Garamond', serif; font-size: 18px; line-height: 1.2; text-align: center; }
+    .steps { list-style: none; display: grid; gap: 8px; margin-bottom: 16px; }
+    .steps li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: rgba(245, 208, 118, 0.09); font-size: 15px; line-height: 1.3; }
+    .steps .pic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 28px; }
+    .steps .pic img { width: 100%; height: 100%; object-fit: contain; }
+    #closeHelpBtn { width: 100%; font-size: 15px; }
+
     @media (orientation: landscape) and (max-height: 460px) {
+      .guide-photo { width: 64px; height: 64px; }
+      .guide-head { margin-bottom: 8px; }
+      .steps { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+      .steps li { padding: 5px 10px; font-size: 14px; }
       .astrolabe { display: none; }
       .clock-wrap { top: calc(12px + var(--safe-top)); padding: 6px 16px 8px; }
       .modal-card { padding: 12px 16px; width: min(560px, 100%); }
@@ -389,6 +403,7 @@
   </div>
 
   <div class="top-actions">
+    <button class="icon-btn" id="helpBtn" title="Cómo jugar" aria-label="Cómo jugar">?</button>
     <button class="icon-btn" id="historyBtn" title="Globos soltados">📜</button>
     <button class="icon-btn" id="soundBtn" title="Sonido ambiental">🔇</button>
   </div>
@@ -446,6 +461,25 @@
           <button class="btn-primary" type="button" id="launchBtn">Encender y soltar</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="guide-head">
+        <img class="guide-photo" src="guia.jpg" alt="" onerror="this.remove()" />
+        <div>
+          <h2 id="helpTitle">¿Cómo jugar?</h2>
+          <p>¡Hola! Te enseño la magia.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="pic" aria-hidden="true">👆</span><span>Toca <b>Soltar un globo</b> y elige lo que no te llevas al 2027.</span></li>
+        <li><span class="pic"><img src="globo.png" alt="" /></span><span>El globo sube solo. <b>Muévelo con el dedo.</b></span></li>
+        <li><span class="pic"><img src="dragon.png" alt="" /></span><span>Esquiva brujas y dragones. Si te tocan, ¡sigues jugando!</span></li>
+        <li><span class="pic" aria-hidden="true">⭐</span><span>Junta <b>6 estrellas</b> y descubre la sorpresa.</span></li>
+      </ol>
+      <button class="btn-primary" type="button" id="closeHelpBtn">¡A jugar!</button>
     </div>
   </div>
 
@@ -1153,7 +1187,22 @@
         showToast('Historial reiniciado', 1400);
       });
 
+      const HELP_KEY = 'portal_1_1_2027_tutorial_v1';
+      const helpModal = document.getElementById('helpModal');
+      function closeHelp() {
+        helpModal.classList.remove('open');
+        try { localStorage.setItem(HELP_KEY, '1'); } catch (_) {}
+      }
+      document.getElementById('helpBtn').addEventListener('click', () => {
+        if (!activeLantern) helpModal.classList.add('open');
+      });
+      document.getElementById('closeHelpBtn').addEventListener('click', closeHelp);
+      helpModal.addEventListener('click', e => { if (e.target === helpModal) closeHelp(); });
+
       loadState();
+      try {
+        if (!released.length && !localStorage.getItem(HELP_KEY)) helpModal.classList.add('open');
+      } catch (_) {}
       window.addEventListener('resize', resize);
       resize();
       document.fonts?.ready.then(layoutStars);
